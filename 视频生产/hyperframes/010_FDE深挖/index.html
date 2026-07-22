@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<script src="gsap.min.js"></script>
+<script src="caps.js"></script>
+<style>
+  @font-face { font-family:"Hiragino Sans GB"; src:local("Hiragino Sans GB"); }
+  @font-face { font-family:"PingFang SC"; src:local("PingFang SC"); }
+  @font-face { font-family:"Menlo"; src:local("Menlo"); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1080px; height:1920px; overflow:hidden; background:#000; }
+  body { font-family:"Hiragino Sans GB","PingFang SC",sans-serif; }
+  .mono { font-family:"Menlo","SF Mono",monospace; }
+  :root { --ikb:#0B3D91; --red:#D62C2C; --blue:#6FA8FF; --redl:#FF9D9D; --gold:#FFD35A; }
+
+  #root { position:relative; width:1080px; height:1920px; }
+  #base { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+  .glass { background:rgba(10,12,20,.6); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.14); border-radius:16px; }
+
+  .kicker { position:absolute; top:150px; right:44px; z-index:5; font-size:22px; font-weight:800; color:rgba(255,255,255,.55); letter-spacing:.06em; opacity:0; }
+
+  /* 板块章节页眉 */
+  .chap { position:absolute; left:44px; top:150px; z-index:6; display:flex; gap:16px; align-items:center; opacity:0; }
+  .chap .bar { width:8px; height:64px; background:var(--ikb); border-radius:4px; }
+  .chap .t .en { font-size:26px; font-weight:900; letter-spacing:.1em; color:var(--blue); }
+  .chap .t .zh { font-size:32px; font-weight:800; color:#fff; margin-top:2px; }
+
+  /* 浮框问题条 */
+  .qbar { position:absolute; left:44px; right:44px; top:250px; z-index:6; display:flex; gap:20px; align-items:center; opacity:0; }
+  .qbar .qn { flex:none; background:var(--ikb); color:#fff; font-size:34px; font-weight:900; padding:11px 20px; border-radius:13px; }
+  .qbar .qt { font-size:58px; font-weight:900; color:#fff; line-height:1.14; }
+  .qbar .qt b { color:var(--blue); }
+
+  .card { position:absolute; left:44px; right:44px; top:344px; z-index:6; opacity:0; }
+
+  /* 清单卡(紧凑,不盖脸) */
+  .caps { padding:16px 30px; border-left:8px solid var(--ikb); }
+  .caps .hd { font-size:25px; font-weight:900; color:#fff; margin-bottom:8px; }
+  .caps .hd .mono { color:var(--blue); font-size:20px; letter-spacing:.12em; margin-right:10px; }
+  .caps .row { display:flex; gap:14px; align-items:baseline; padding:7px 0; border-top:1px solid rgba(255,255,255,.1); }
+  .caps .row:first-of-type { border-top:0; }
+  .caps .row .n { flex:none; width:38px; height:38px; border-radius:10px; background:var(--ikb); color:#fff; font-size:21px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+  .caps .row .t { font-size:31px; font-weight:800; color:#fff; }
+  .caps .row .t span { display:block; font-size:20px; font-weight:600; color:rgba(255,255,255,.6); margin-top:2px; }
+  .caps .tagr { display:inline-block; margin-top:10px; background:rgba(214,44,44,.14); border:1px solid rgba(255,120,120,.4); border-left:5px solid var(--red); color:var(--redl); font-size:27px; font-weight:900; padding:9px 20px; border-radius:11px; }
+  /* 8条:2列 */
+  .caps.two .grid { display:grid; grid-template-columns:1fr 1fr; gap:2px 24px; }
+  .caps.two .row { border-top:0; padding:5px 0; }
+  .caps.two .row .n { width:34px; height:34px; font-size:19px; border-radius:8px; }
+  .caps.two .row .t { font-size:27px; }
+  .caps.two .row .t span { font-size:18px; }
+  /* 预告卡:标签宽 */
+  .caps.preview .row .n { width:auto; padding:0 14px; height:38px; font-size:22px; }
+
+  /* 象限卡(紧凑) */
+  .quad { padding:16px 26px; border-left:8px solid var(--ikb); }
+  .quad .hd { font-size:25px; font-weight:900; color:#fff; margin-bottom:10px; }
+  .quad .hd .mono { color:var(--blue); font-size:20px; letter-spacing:.12em; margin-right:10px; }
+  .quad .grid { display:grid; grid-template-columns:180px 1fr 1fr; gap:8px; align-items:center; }
+  .quad .h { font-size:22px; font-weight:800; color:var(--blue); text-align:center; }
+  .quad .rh { font-size:22px; font-weight:800; color:var(--blue); }
+  .quad .cell { padding:11px 10px; border-radius:11px; font-size:23px; font-weight:800; color:#fff; text-align:center; line-height:1.2; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); }
+  .quad .cell.yes { background:rgba(11,61,145,.5); border-color:var(--blue); }
+  .quad .cell.yes b { color:var(--gold); }
+  .quad .cell.no { color:rgba(255,255,255,.55); }
+  .quad .line { font-size:29px; font-weight:900; color:#fff; text-align:center; margin-top:12px; }
+  .quad .line b { color:var(--blue); }
+
+  /* 对比双栏 */
+  .cmp { display:flex; gap:20px; }
+  .cmp .col { flex:1; padding:26px 26px; }
+  .cmp .col.l { border-left:6px solid rgba(255,255,255,.35); }
+  .cmp .col.r { border-left:6px solid var(--ikb); }
+  .cmp .col .h { font-size:30px; font-weight:900; }
+  .cmp .col.l .h { color:rgba(255,255,255,.6); }
+  .cmp .col.r .h { color:var(--blue); }
+  .cmp .col .h .sub { display:block; font-size:22px; font-weight:700; color:rgba(255,255,255,.5); margin-top:4px; }
+  .cmp .col .b { font-size:31px; font-weight:800; color:#fff; line-height:1.32; margin-top:16px; }
+  .cmp .col .b .hl { color:var(--gold); }
+
+  /* 进阶路径卡(Q8,紧凑) */
+  .path { padding:16px 30px; border-left:8px solid var(--ikb); }
+  .path .hd { font-size:25px; font-weight:900; color:#fff; margin-bottom:8px; }
+  .path .hd .mono { color:var(--blue); font-size:20px; letter-spacing:.12em; margin-right:10px; }
+  .path .step { display:flex; gap:16px; align-items:center; padding:7px 0; }
+  .path .step .lv { flex:none; width:46px; height:46px; border-radius:12px; background:var(--ikb); color:#fff; font-size:25px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+  .path .step .tx { font-size:30px; font-weight:800; color:#fff; }
+  .path .step .tx span { display:block; font-size:20px; font-weight:600; color:rgba(255,255,255,.6); margin-top:1px; }
+  .path .arrow { text-align:left; margin-left:12px; font-size:22px; color:var(--blue); line-height:.5; }
+  .path .foot { margin-top:8px; padding-top:10px; border-top:1px solid rgba(255,255,255,.12); font-size:27px; font-weight:900; color:#fff; }
+  .path .foot b { color:var(--gold); }
+
+  /* 金句/结论 */
+  .quote { text-align:center; padding:8px 20px; }
+  .quote .lab { font-size:28px; font-weight:800; letter-spacing:.14em; color:var(--blue); }
+  .quote .big { font-size:64px; font-weight:900; color:#fff; margin-top:14px; line-height:1.16; }
+  .quote .big b { color:var(--blue); }
+  .quote .sub { font-size:29px; font-weight:600; color:rgba(255,255,255,.72); margin-top:16px; line-height:1.3; }
+
+  /* 双语字幕(贴访谈下方) */
+  .cap { position:absolute; left:0; right:0; bottom:500px; z-index:7; text-align:center; }
+  .cap-line { position:absolute; left:56px; right:56px; bottom:0; opacity:0; }
+  .cap-line .zh { font-size:44px; font-weight:900; color:#fff; line-height:1.25; text-shadow:0 3px 4px rgba(0,0,0,.92),0 0 20px rgba(0,0,0,.6); }
+
+  /* 开场概览 · 半透明横版,叠在视频上仍能看清画面 */
+  #intro { position:absolute; inset:0; z-index:8; background:rgba(7,10,18,.44); backdrop-filter:blur(2px); -webkit-backdrop-filter:blur(2px); overflow:hidden; }
+  #intro::before { content:""; position:absolute; inset:0;
+    background:radial-gradient(60% 30% at 18% 6%, rgba(31,78,216,.26), transparent 70%),
+               radial-gradient(50% 30% at 92% 96%, rgba(214,44,44,.12), transparent 72%); }
+  .introwrap { position:absolute; inset:0; z-index:2; padding:110px 56px 360px; display:flex; flex-direction:column; justify-content:center; }
+  .ikick2 { font-size:32px; font-weight:900; color:var(--blue); letter-spacing:.1em; text-shadow:0 2px 8px rgba(0,0,0,.6); }
+  .ititle { font-size:92px; font-weight:900; color:#fff; line-height:1.02; letter-spacing:-.01em; margin-top:8px; text-shadow:0 4px 16px rgba(0,0,0,.7); }
+  .ititle b { color:var(--blue); }
+  .boxes { margin-top:40px; display:grid; grid-template-columns:1fr 1fr; gap:22px 20px; }
+  .box { border-radius:18px; padding:22px 24px 20px; background:rgba(11,61,145,.34); border:1px solid rgba(150,180,255,.35); border-left:7px solid var(--blue); backdrop-filter:blur(3px); -webkit-backdrop-filter:blur(3px); }
+  .box.wide { grid-column:1 / -1; }
+  .box .pill { display:inline-flex; align-items:center; background:rgba(255,255,255,.95); border-radius:30px; padding:8px 22px; font-size:29px; font-weight:900; color:#0a0d18; box-shadow:0 6px 18px rgba(0,0,0,.4); }
+  .box .bq { margin-top:12px; display:flex; flex-direction:column; gap:9px; }
+  .box .q { font-size:27px; font-weight:800; color:#fff; line-height:1.26; text-shadow:0 2px 6px rgba(0,0,0,.6); }
+  .box .q b { color:var(--blue); margin-right:12px; }
+  .ifoot { margin-top:36px; text-align:center; font-size:40px; font-weight:900; color:var(--gold); text-shadow:0 3px 10px rgba(0,0,0,.7); }
+
+  /* 进度条(底边) */
+  #prog { position:absolute; left:0; right:0; bottom:0; height:8px; background:rgba(255,255,255,.12); z-index:9; }
+  #progfill { height:100%; width:100%; background:linear-gradient(90deg,var(--ikb),var(--blue)); transform:scaleX(0); transform-origin:left; }
+
+  /* 问条下划线动效 */
+  .qbar .qline { position:absolute; left:0; bottom:-12px; height:5px; width:240px; border-radius:3px; background:linear-gradient(90deg,var(--ikb),var(--blue)); transform:scaleX(0); transform-origin:left; }
+  .chap .bar { transform-origin:top; }
+</style>
+</head>
+<body>
+  <div data-hf-id="hf-5ypq" id="root" data-composition-id="main" data-start="0" data-duration="679" data-width="1080" data-height="1920" data-fps="30">
+    <video data-hf-id="hf-c4bj" id="base" class="clip" data-start="0" data-duration="679" data-track-index="0" src="base.mp4" data-volume="1" data-has-audio="true" playsinline></video>
+
+    <div data-hf-id="hf-nrn1" id="overlays" class="clip" data-start="0" data-duration="679" data-track-index="1" style="position:absolute;inset:0;">
+      <div data-hf-id="hf-csod" class="kicker mono" id="kicker">FDE 深挖 · EP2</div>
+
+      <!-- 章节页眉(引擎注入) -->
+      <div data-hf-id="hf-tvol" id="chapzone"></div>
+
+      <!-- Q 浮框 + 卡(引擎注入) -->
+      <div data-hf-id="hf-m4oc" id="qzone"></div>
+
+      <!-- 字幕 -->
+      <div data-hf-id="hf-f1f1" class="cap" id="capBox"></div>
+
+      <!-- 进度条 -->
+      <div data-hf-id="hf-bsq9" id="prog"><div data-hf-id="hf-u0ja" id="progfill"></div></div>
+
+      <!-- 开场全屏概览 -->
+      <div data-hf-id="hf-j6bt" id="intro">
+        <div data-hf-id="hf-rxua" class="introwrap">
+          <div data-hf-id="hf-xv7i" class="ikick2">本期 · 5 板块 · 10 问</div>
+          <div data-hf-id="hf-12cp" class="ititle">一次讲透 <b data-hf-id="hf-fe2u">FDE</b></div>
+          <div data-hf-id="hf-b033" class="boxes">
+            <div data-hf-id="hf-d74r" class="box"><div data-hf-id="hf-jt0k" class="pill">板块一 · FDE 岗位认知</div><div data-hf-id="hf-t0e5" class="bq"><div data-hf-id="hf-nqxy" class="q"><b data-hf-id="hf-wp07">Q1</b>岗位共识</div><div data-hf-id="hf-vlu4" class="q"><b data-hf-id="hf-wap6">Q2</b>需要 FDE 的场景</div></div></div>
+            <div data-hf-id="hf-jvrv" class="box"><div data-hf-id="hf-ac13" class="pill">板块二 · FDE 商业模式</div><div data-hf-id="hf-84yk" class="bq"><div data-hf-id="hf-zoak" class="q"><b data-hf-id="hf-vwe5">Q3</b>岗位收入逻辑</div><div data-hf-id="hf-d02h" class="q"><b data-hf-id="hf-2qig">Q4</b>和外包区别</div></div></div>
+            <div data-hf-id="hf-jhgu" class="box"><div data-hf-id="hf-byxz" class="pill">板块三 · FDE 怎么干活</div><div data-hf-id="hf-8bjv" class="bq"><div data-hf-id="hf-uqqb" class="q"><b data-hf-id="hf-2c7f">Q5</b>FDE 需求排级</div><div data-hf-id="hf-7e1f" class="q"><b data-hf-id="hf-1xwe">Q6</b>FDE 交付标准</div></div></div>
+            <div data-hf-id="hf-j35t" class="box"><div data-hf-id="hf-pink" class="pill">板块四 · FDE 职业发展</div><div data-hf-id="hf-0pat" class="bq"><div data-hf-id="hf-f9mp" class="q"><b data-hf-id="hf-1jld">Q7</b>如何自学入门</div><div data-hf-id="hf-zzil" class="q"><b data-hf-id="hf-4bqk">Q8</b>晋升之路</div><div data-hf-id="hf-q04j" class="q"><b data-hf-id="hf-3xfj">Q9</b>什么人适合</div></div></div>
+            <div data-hf-id="hf-ious" class="box wide"><div data-hf-id="hf-9xek" class="pill">板块五 · FDE 未来发展</div><div data-hf-id="hf-bfrb" class="bq"><div data-hf-id="hf-8k1t" class="q"><b data-hf-id="hf-w545">Q10</b>岗位会不会消失</div></div></div>
+          </div>
+          <div data-hf-id="hf-mhck" class="ifoot">先收藏,这期一次讲透</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused:true });
+  const DUR = 679;
+  const out = (sel,t)=>tl.to(sel,{opacity:0,duration:.22,ease:"power2.in"},t);
+
+  /* 开场概览:约 13 秒后淡出 */
+  tl.to("#intro",{opacity:0,duration:.7,ease:"power2.in"},12.6);
+  /* kicker 概览淡出后出现 */
+  tl.fromTo("#kicker",{opacity:0},{opacity:1,duration:.4},13.6);
+  /* 底部进度条:整片线性推进 */
+  tl.fromTo("#progfill",{scaleX:0},{scaleX:1,duration:DUR,ease:"none"},0);
+
+  /* 章节页眉(每板块持续) */
+  const CH = [
+    {en:"板块一", zh:"FDE 岗位认知", in:20,  out:184.5},
+    {en:"板块二", zh:"FDE 商业模式", in:185, out:315.5},
+    {en:"板块三", zh:"FDE 怎么干活", in:316, out:425.5},
+    {en:"板块四", zh:"FDE 职业发展", in:426, out:622.5},
+    {en:"板块五", zh:"FDE 未来发展", in:623, out:665.5},
+  ];
+  const chapzone = document.getElementById("chapzone");
+  CH.forEach(c=>{
+    const el=document.createElement("div"); el.className="chap";
+    el.innerHTML=`<div class="bar"></div><div class="t"><div class="en mono">${c.en}</div><div class="zh">${c.zh}</div></div>`;
+    chapzone.appendChild(el);
+    tl.fromTo(el,{opacity:0,x:-16},{opacity:1,x:0,duration:.4,ease:"power3.out"},c.in);
+    tl.fromTo(el.querySelector(".bar"),{scaleY:0},{scaleY:1,duration:.5,ease:"power3.out"},c.in+.05);
+    if(c.out<DUR) tl.to(el,{opacity:0,duration:.3,ease:"power2.in"},c.out);
+  });
+
+  /* 10 段问答:浮框 + 卡。时间戳=实际口播段落切换点 */
+  const QS = [
+    { q:"Q1", qt:'FDE 的<b>岗位共识</b>', bin:20, bout:92, cin:46, cout:92,
+      cls:"caps glass", revSel:".row,.tagr", rev:[47,61,68,76],
+      html:`<div class="hd"><span class="mono">3 IN ONE</span>归根结底就 3 点,一个都不能缺</div>
+        <div class="row"><div class="n">1</div><div class="t">Customer Facing <span>驻场,面向客户解决问题</span></div></div>
+        <div class="row"><div class="n">2</div><div class="t">PM <span>理解业务,控制需求与进度</span></div></div>
+        <div class="row"><div class="n">3</div><div class="t">Engineering <span>懂技术,真把 Agent 做出来</span></div></div>
+        <div class="tagr">三角形:三条边,缺一不是 FDE</div>` },
+
+    { q:"Q2", qt:'什么场景<b>需要 FDE?</b>', bin:93, bout:184, cin:135, cout:184,
+      cls:"quad glass", revSel:".line", rev:[162],
+      html:`<div class="hd"><span class="mono">谁需要 FDE</span>看两件事:产品多复杂 × 买方多懂</div>
+        <div class="grid">
+          <div></div><div class="h">买方懂技术</div><div class="h">买方不懂</div>
+          <div class="rh">产品技术复杂</div><div class="cell no">自己会用<br>不用 FDE</div><div class="cell yes"><b>正是 FDE</b><br>填这道鸿沟</div>
+          <div class="rh">产品简单</div><div class="cell no">直接用</div><div class="cell no">讲一下就行</div>
+        </div>
+        <div class="line">不看做不做 AI,<b>看它卖给谁</b></div>` },
+
+    { q:"Q3", qt:'FDE 的<b>收入逻辑</b>', bin:185, bout:243, cin:212, cout:243,
+      cls:"cmp", _new:true, revSel:".col", rev:[212,225],
+      html:`<div class="col l glass"><div class="h">普通软件<span class="sub">越通用越好</span></div><div class="b">求 general 规模化<br>更多用户 = 更高利润</div></div>
+        <div class="col r glass"><div class="h">FDE 反过来<span class="sub">越定制越值钱</span></div><div class="b">求 customize 精细定制<br><span class="hl">把单个客户做深做大</span><br>签更大的单</div></div>` },
+
+    { q:"Q4", qt:'和<b>外包</b>怎么区分?', bin:244, bout:315, cin:264, cout:315,
+      cls:"cmp", _new:true, revSel:".col", rev:[264,275],
+      html:`<div class="col l glass"><div class="h">外包<span class="sub">无限满足</span></div><div class="b">一直待在客户公司<br>需求做不完<br>没有抽离</div></div>
+        <div class="col r glass"><div class="h">FDE<span class="sub">有 feedback loop</span></div><div class="b">事先说好交付范围<br>完成就交回、离开<br>方法论<span class="hl">反哺</span>自己公司</div></div>` },
+
+    { q:"Q5", qt:'需求太多,<b>先干哪个?</b>', bin:316, bout:369, cin:337, cout:369,
+      cls:"caps glass", _new:true, revSel:".row,.tagr", rev:[337,347,361],
+      html:`<div class="hd"><span class="mono">HOW TO PICK</span>铺天盖地的需求,先干哪个</div>
+        <div class="row"><div class="n">1</div><div class="t">先厘清客户需求 <span>降本增效 / 提利润,跟 business 紧相关</span></div></div>
+        <div class="row"><div class="n">2</div><div class="t">再看技术代价 <span>能不能实现,成本小、杠杆高的优先</span></div></div>
+        <div class="tagr">双赢:客户业务相关 × 你实现成本低</div>` },
+
+    { q:"Q6", qt:'FDE 的<b>交付标准</b>', bin:370, bout:425, cin:392, cout:425,
+      cls:"cmp", revSel:".col", rev:[392,406],
+      html:`<div class="col r glass"><div class="h">技术关<span class="sub">eval 驱动</span></div><div class="b">动手前定好<span class="hl">评价指标</span><br>每次迭代都跑一遍<br>达标才往前</div></div>
+        <div class="col r glass"><div class="h">使用关<span class="sub">完整性</span></div><div class="b">客户会不会用<br>崩了怎么重启<br>限制条件<span class="hl">说清楚</span></div></div>` },
+
+    { q:"Q7", qt:'如何<b>自学入门?</b>', bin:426, bout:487, cin:453, cout:487,
+      cls:"caps two glass", revSel:".row", rev:[453,457,461,466,470,474,479],
+      html:`<div class="hd"><span class="mono">SELF-STUDY · 7 步</span>照这个清单学,第 7 步最重要</div>
+        <div class="grid">
+          <div class="row"><div class="n">1</div><div class="t">Python 基础 <span>OOP/异常/虚拟环境</span></div></div>
+          <div class="row"><div class="n">2</div><div class="t">FastAPI <span>把 AI 包成接口</span></div></div>
+          <div class="row"><div class="n">3</div><div class="t">数据库 <span>Postgres 为主</span></div></div>
+          <div class="row"><div class="n">4</div><div class="t">Docker <span>我能跑=别人也能跑</span></div></div>
+          <div class="row"><div class="n">5</div><div class="t">云基础 <span>Azure</span></div></div>
+          <div class="row"><div class="n">6</div><div class="t">RAG <span>向量库/检索</span></div></div>
+          <div class="row"><div class="n">7</div><div class="t" style="color:var(--gold)">建作品集 <span>真项目→GitHub/LinkedIn</span></div></div>
+        </div>` },
+
+    { q:"Q8", qt:'FDE 的<b>晋升之路</b>', bin:488, bout:557, cin:508, cout:557,
+      cls:"path glass", revSel:".step,.arrow,.foot", rev:[508,512,516,519,522,532],
+      html:`<div class="hd"><span class="mono">LEVEL UP</span>FDE 怎么一步步进阶</div>
+        <div class="step"><div class="lv">1</div><div class="tx">刚入行 <span>负责一家公司的一部分</span></div></div>
+        <div class="arrow">▾</div>
+        <div class="step"><div class="lv">2</div><div class="tx">升职 <span>全权负责这一家公司业务</span></div></div>
+        <div class="arrow">▾</div>
+        <div class="step"><div class="lv">3</div><div class="tx">再上升 <span>负责多个公司 account</span></div></div>
+        <div class="foot">广度 vs 深度:<b>先深耕一家做深做精</b>,经验够了再管多个</div>` },
+
+    { q:"Q9", qt:'什么人<b>适合做 FDE?</b>', bin:558, bout:622, cin:580, cout:622,
+      cls:"caps glass", _new:true, revSel:".row,.tagr", rev:[580,592,615],
+      html:`<div class="hd"><span class="mono">WHO FITS</span>除了硬指标,这两类人适合</div>
+        <div class="row"><div class="n">1</div><div class="t">有创业想法的人 <span>能在不确定中做决定,反复交流澄清需求</span></div></div>
+        <div class="row"><div class="n">2</div><div class="t">产品 × 技术复合 <span>技术强的 PM,或有产品直觉的工程师</span></div></div>
+        <div class="tagr">个人意愿也很重要,不是所有人都适合</div>` },
+
+    { q:"Q10", qt:'这岗位会<b>消失吗?</b>', bin:623, bout:665, cin:645, cout:665,
+      cls:"quote", _new:true, revSel:".lab,.big,.sub", rev:[645,650,656],
+      html:`<div class="lab mono">十年铁饭碗 or 泡沫?</div>
+        <div class="big">只要<b>问题形态</b>还在<br>FDE 就一直在</div>
+        <div class="sub">复杂技术产品 + 买方不懂技术 = 永远需要中间人</div>` },
+  ];
+
+  const zone = document.getElementById("qzone");
+  QS.forEach(s=>{
+    const box=document.createElement("div"); box.className="qbar";
+    box.innerHTML=`<div class="qn">${s.q}</div><div class="qt">${s.qt}</div><div class="qline"></div>`;
+    zone.appendChild(box);
+    tl.fromTo(box,{opacity:0,y:14},{opacity:1,y:0,duration:.3,ease:"power2.out"},s.bin);
+    tl.fromTo(box.querySelector(".qn"),{scale:.7},{scale:1,duration:.42,ease:"back.out(2.2)"},s.bin+.04);
+    tl.fromTo(box.querySelector(".qline"),{scaleX:0},{scaleX:1,duration:.55,ease:"power3.out"},s.bin+.18);
+    if(s.bout<DUR) tl.to(box,{opacity:0,duration:.25,ease:"power2.in"},s.bout);
+
+    const card=document.createElement("div");
+    card.className="card "+s.cls;
+    card.innerHTML=s.html;
+    zone.appendChild(card);
+    if(s.cls.indexOf("quote")>=0){
+      tl.fromTo(card,{opacity:0,scale:.94},{opacity:1,scale:1,duration:.4,ease:"back.out(1.4)"},s.cin);
+    } else {
+      tl.fromTo(card,{opacity:0,y:22},{opacity:1,y:0,duration:.36,ease:"power3.out"},s.cin);
+    }
+    /* 卡内元素跟口播进度一点点显示 */
+    if(s.rev && s.revSel){
+      const kids=card.querySelectorAll(s.revSel);
+      kids.forEach((k,i)=>{
+        const t=s.rev[i]!=null?s.rev[i]:(s.cin+0.5+i*0.6);
+        const dy=k.classList.contains("col")?18:12;
+        tl.fromTo(k,{opacity:0,y:dy},{opacity:1,y:0,duration:.34,ease:"power2.out"},t);
+      });
+    }
+    if(s.cout<DUR) tl.to(card,{opacity:0,duration:.22,ease:"power2.in"},s.cout);
+  });
+
+  /* 收尾预告卡(三条,跟口播逐条弹出) */
+  const cta=document.createElement("div");
+  cta.className="card caps preview glass";
+  cta.innerHTML=`<div class="hd"><span class="mono">NEXT</span>接下来的预告</div>
+    <div class="row"><div class="n">下期</div><div class="t">怎么判断 agent 在自嗨 <span>+ 过 FDE 的审简历关</span></div></div>
+    <div class="row"><div class="n">陪练</div><div class="t">谷歌 FDE 面试陪练 agent <span>知识库:面经 + 真实面试题 + 部分模拟题</span></div></div>
+    <div class="row"><div class="n">下下期</div><div class="t">谷歌 · 微软 FDE 面试题 <span>流程全公开</span></div></div>
+    <div class="tagr">点赞 + 关注,下期见</div>`;
+  zone.appendChild(cta);
+  tl.fromTo(cta,{opacity:0,y:22},{opacity:1,y:0,duration:.45,ease:"power3.out"},666);
+  [...cta.querySelectorAll(".row,.tagr")].forEach((k,i)=>
+    tl.fromTo(k,{opacity:0,y:12},{opacity:1,y:0,duration:.32,ease:"power2.out"},667+i*1.4));
+
+  /* 字幕(caps.js,纠错版,seek-safe) */
+  const box2=document.getElementById("capBox");
+  (window.__CAPS||[]).forEach(([t0,t1,zh])=>{
+    if(!zh) return;
+    const el=document.createElement("div"); el.className="cap-line";
+    el.innerHTML='<div class="zh">'+zh+'</div>';
+    box2.appendChild(el);
+    tl.fromTo(el,{opacity:0,y:8},{opacity:1,y:0,duration:.14,ease:"power1.out"},t0);
+    if(t1<DUR) tl.to(el,{opacity:0,duration:.1,ease:"none"},Math.max(t0+0.3,t1));
+  });
+
+  window.__timelines["main"]=tl;
+</script>
+</body>
+</html>

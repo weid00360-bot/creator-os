@@ -2,6 +2,7 @@ import { Composition } from 'remotion';
 import { TalkingHead } from './TalkingHead.jsx';
 import { TalkingHeadH } from './TalkingHeadH.jsx';
 import { TypewriterSlide } from './Typewriter.jsx';
+import { DemoXuanti } from './DemoXuanti.jsx';
 // Studio 预览用：加载「当前项目」时间线（渲染时仍会被 --props 覆盖）。
 // _active.json 由 studio.mjs 在启动时从目标项目复制过来，换项目零改代码。
 import activeTimeline from './_active.json';
@@ -55,6 +56,14 @@ const DEMO_H = {
 export const RemotionRoot = () => {
   return (
     <>
+      <Composition
+        id="DemoXuanti"
+        component={DemoXuanti}
+        fps={30}
+        width={1920}
+        height={1080}
+        durationInFrames={1800}
+      />
       <Composition
         id="TalkingHead"
         component={TalkingHead}

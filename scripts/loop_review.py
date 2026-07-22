@@ -58,8 +58,8 @@ def judge(m, ps):
     hits.append(("涨粉/千播", sub_per_k, sub_per_k > 1))
     # 完播率（工具号：>5%合格 >15%优秀）
     hits.append(("完播率", comp, comp > 0.05))
-    # 收藏率（藏/赞，>0.5 算精准干货）
-    hits.append(("收藏率(藏/赞)", fav_like, fav_like > 0.5))
+    # 收藏率（藏/赞，>0.7 算精准干货 —— 对齐套路库§0/账号北极星权威口径，原写死0.5已飘）
+    hits.append(("收藏率(藏/赞)", fav_like, fav_like > 0.7))
     # 2s跳出（<0.4 正常）
     hits.append(("2s跳出率", bounce2, bounce2 < 0.4 if bounce2 else None))
     n_hit = sum(1 for _, _, ok in hits if ok)
@@ -168,6 +168,8 @@ def main():
     md = f"""# 复盘卡 · {title}
 
 > item_id：{item_id} ｜ 发布：{pub} ｜ 取数：{datetime.now():%Y-%m-%d %H:%M}（发布后约 {hours}h）
+
+**🎯 投放标记（人工必填）**：▢ 纯自然流量　▢ 有投放（金额/目标/增量：＿＿）→ 有投放走双轨：自然轨=总量−增量照常判(标估算)；投放轨记入 投放/投放台账.md
 
 ## ① 实际数据（看北极星，不看播放）
 

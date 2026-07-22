@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1080, height=1920">
+<script src="gsap.min.js"></script>
+<style>
+  @font-face { font-family:"Hiragino Sans GB"; src:local("Hiragino Sans GB"); }
+  @font-face { font-family:"Menlo"; src:local("Menlo"); }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1080px;height:1920px;overflow:hidden;background:transparent}
+  body{font-family:"Hiragino Sans GB","PingFang SC",sans-serif}
+  .mono{font-family:"Menlo","SF Mono",monospace}
+  :root{--ikb:#0B3D91;--blue:#6FA8FF;--red:#D62C2C;--redl:#FF9D9D;--gold:#F0BE46;--cream:#F3EFE7;--ink:#14161e}
+  #root{position:relative;width:1080px;height:1920px}
+
+  .hdr{position:absolute;left:44px;top:92px;z-index:6;display:flex;gap:16px;align-items:center;opacity:0}
+  .hdr .bar{width:8px;height:66px;background:var(--ikb);border-radius:4px}
+  .hdr .en{font-size:26px;font-weight:900;letter-spacing:.1em;color:var(--blue)}
+  .hdr .zh{font-size:32px;font-weight:800;color:#fff;margin-top:2px}
+
+  .card{position:absolute;left:44px;right:44px;top:250px;z-index:6;opacity:0;
+    background:rgba(10,12,20,.6);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);
+    border-left:8px solid var(--ikb);border-radius:18px;padding:22px 30px}
+  .card .hd{font-size:29px;font-weight:900;color:#fff;margin-bottom:14px}
+  .card .hd .mono{color:var(--blue);font-size:22px;letter-spacing:.1em;margin-right:12px}
+  .card .row{display:flex;gap:16px;align-items:center;padding:9px 0;opacity:0}
+  .card .row .n{flex:none;width:50px;height:50px;border-radius:12px;background:var(--ikb);color:#fff;
+    font-size:28px;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .card .row .t{font-size:34px;font-weight:800;color:#fff}
+  .card .cost{margin-top:12px;display:inline-block;background:rgba(214,44,44,.16);border:1px solid rgba(255,120,120,.45);
+    border-left:5px solid var(--red);color:var(--redl);font-size:28px;font-weight:900;padding:10px 22px;border-radius:12px;opacity:0}
+
+  .prompt{position:absolute;left:40px;right:40px;top:40px;z-index:7;opacity:0;
+    background:rgba(9,11,20,.86);border:2px solid rgba(111,168,255,.35);border-radius:24px;padding:28px 34px 32px}
+  .prompt .lab{display:inline-block;background:var(--ikb);color:#fff;font-size:30px;font-weight:800;padding:9px 22px;border-radius:14px}
+  .prompt .cap{color:var(--gold);font-size:28px;font-weight:800;margin-left:16px}
+  .prompt .lv{font-size:40px;font-weight:900;color:var(--blue);margin:14px 0 8px}
+  .prompt .body{font-size:40px;font-weight:600;color:#fff;line-height:1.4}
+  .prompt .copy{color:var(--gold);font-size:36px;font-weight:800;margin-top:14px}
+
+  .trans{position:absolute;inset:0;z-index:9;background:var(--cream);opacity:0}
+  .trans .line{position:absolute;left:0;right:0;top:700px;height:12px;background:var(--ink)}
+  .trans .num{position:absolute;left:80px;top:770px;width:110px;height:110px;background:var(--red);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:60px;font-weight:900}
+  .trans .of{position:absolute;left:210px;top:778px;font-size:40px;color:#888}
+  .trans .big{position:absolute;left:76px;top:895px;font-size:150px;font-weight:900;color:var(--ink);line-height:1}
+  .trans .en{position:absolute;left:84px;top:1110px;font-size:44px;color:var(--red);letter-spacing:.04em}
+  .trans .sq{position:absolute;top:1120px;width:50px;height:50px;background:var(--ikb)}
+
+  /* 开场概览(半透明横版) */
+  #intro{position:absolute;inset:0;z-index:8;opacity:0}
+  #intro .scrim{position:absolute;inset:0;background:rgba(7,10,18,.5)}
+  #intro .wrap{position:absolute;left:66px;top:130px;right:66px}
+  #intro .k{font-size:34px;font-weight:900;color:var(--blue)}
+  #intro .t{font-size:84px;font-weight:900;color:#fff;line-height:1.04;margin-top:8px}
+  #intro .t b{color:var(--blue)}
+  #intro .li{display:flex;align-items:center;gap:22px;margin-top:20px;opacity:0}
+  #intro .li .n{flex:none;width:68px;height:56px;border-radius:12px;background:var(--ikb);color:#fff;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center}
+  #intro .li .nm{font-size:46px;font-weight:800;color:#fff}
+  #intro .cta{font-size:42px;font-weight:900;color:var(--gold);margin-top:34px}
+  #intro .cta2{font-size:32px;font-weight:700;color:rgba(255,255,255,.7);margin-top:6px}
+
+  /* 金句卡 */
+  .quote{position:absolute;left:44px;right:44px;top:300px;z-index:6;opacity:0;text-align:center}
+  .quote .lab{font-size:28px;font-weight:800;letter-spacing:.1em;color:var(--blue)}
+  .quote .big{font-size:62px;font-weight:900;color:#fff;margin-top:14px;line-height:1.2}
+  .quote .big b{color:var(--blue)}
+  .quote .sub{font-size:30px;font-weight:600;color:rgba(255,255,255,.75);margin-top:14px}
+
+  /* 快问快答 */
+  .qa{position:absolute;left:44px;right:44px;top:250px;z-index:6;opacity:0;
+    background:rgba(10,12,20,.62);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);border-left:8px solid var(--red);border-radius:18px;padding:24px 30px}
+  .qa .q{font-size:34px;font-weight:900;color:var(--redl);margin-bottom:10px}
+  .qa .a{font-size:32px;font-weight:700;color:#fff;line-height:1.34}
+  .qa .a b{color:var(--blue)}
+
+  /* 收尾 */
+  .outro{position:absolute;left:44px;right:44px;top:300px;z-index:6;opacity:0;
+    background:rgba(9,11,20,.82);border:2px solid rgba(111,168,255,.3);border-radius:22px;padding:30px 34px;text-align:center}
+  .outro .h{font-size:52px;font-weight:900;color:#fff}
+  .outro .h b{color:var(--gold)}
+  .outro .s{font-size:32px;font-weight:700;color:rgba(255,255,255,.8);margin-top:14px;line-height:1.4}
+  .outro .s b{color:var(--blue)}
+</style>
+</head>
+<body>
+  <div data-hf-id="hf-vqdo" id="root" data-composition-id="main" data-start="0" data-duration="574" data-width="1080" data-height="1920" data-fps="30">
+    <div data-hf-id="hf-pidk" id="overlays" class="clip" data-start="0" data-duration="574" data-track-index="0" style="position:absolute;inset:0;">
+
+      <!-- 开场概览 -->
+      <div data-hf-id="hf-j6bt" id="intro">
+        <div data-hf-id="hf-261e" class="scrim"></div>
+        <div data-hf-id="hf-wnm4" class="wrap">
+          <div data-hf-id="hf-zu2h" class="k mono">谷歌 FDE · 7 层验收法</div>
+          <div data-hf-id="hf-bi93" class="t">测出你的 <b data-hf-id="hf-ngp2">agent</b><br data-hf-id="hf-x5px">值不值钱</div>
+          <div data-hf-id="hf-inf5" id="introList"></div>
+          <div data-hf-id="hf-5kyy" class="cta">每层直接复制【提示词】给 AI,超简单</div>
+          <div data-hf-id="hf-oi39" class="cta2">先收藏,一层层测你的 agent</div>
+        </div>
+      </div>
+
+      <!-- 铺垫金句 -->
+      <div data-hf-id="hf-je1e" class="quote" id="beat">
+        <div data-hf-id="hf-yiwp" class="lab mono">为什么会测试 &gt; 会写代码</div>
+        <div data-hf-id="hf-6h8m" class="big">AI 会幻觉<br data-hf-id="hf-rsrt">代码<b data-hf-id="hf-jwdo">表面对 ≠ 真的对</b></div>
+        <div data-hf-id="hf-krtj" class="sub">暗地里全是坑:边界、并发、错误处理</div>
+      </div>
+
+      <!-- 7 层(引擎注入) -->
+      <div data-hf-id="hf-tqwf" id="zone"></div>
+
+      <!-- 快问快答(引擎注入) -->
+      <div data-hf-id="hf-sf01" id="qazone"></div>
+
+      <!-- 收尾 -->
+      <div data-hf-id="hf-x35k" class="outro" id="outro">
+        <div data-hf-id="hf-io3l" class="h">评论区扣 <b data-hf-id="hf-t4n0">1</b></div>
+        <div data-hf-id="hf-77lm" class="s">领取全套 <b data-hf-id="hf-nyww">7 层测试提示语包</b><br data-hf-id="hf-szow">点赞 + 关注,下期见</div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  window.__timelines=window.__timelines||{};
+  const tl=gsap.timeline({paused:true});
+  const DUR=574;
+  const zone=document.getElementById("zone");
+
+  // ---- 开场概览 0-24 ----
+  const IL=["基础检查","契约测试","意外测试","压力测试","黄金集测试","审查测验","上线监控"];
+  const il=document.getElementById("introList");
+  IL.forEach((n,i)=>{const d=document.createElement("div");d.className="li";d.innerHTML=`<div class="n">${i+1}</div><div class="nm">${n}</div>`;il.appendChild(d);});
+  tl.fromTo("#intro",{opacity:0},{opacity:1,duration:.5},0.3);
+  tl.fromTo("#intro .li",{opacity:0,x:-14},{opacity:1,x:0,duration:.3,stagger:.12,ease:"power2.out"},1.0);
+  tl.to("#intro",{opacity:0,duration:.6,ease:"power2.in"},22.6);
+
+  // ---- 铺垫金句 26-60 ----
+  tl.fromTo("#beat",{opacity:0,y:20},{opacity:1,y:0,duration:.5,ease:"power3.out"},27);
+  tl.to("#beat",{opacity:0,duration:.4,ease:"power2.in"},60);
+
+  // ---- 7 层数据 ----
+  const L=[
+    {num:"01",en:"L1",name:"基础检查",tEn:"STATIC",s:64,e:123,pIn:100,
+      card:{hd:"让 AI 查代码有没有错",rows:[["法","语法 / 类型对不对"],["漏","有没有安全漏洞"],["险","危险写法:密钥硬编码等"]]},
+      pcap:"卡① 静态测验",
+      pbody:'把这个项目当成要上生产环境的代码,做一次完整静态体检:①代码风格和语法问题 ②类型错误 ③安全漏洞,重点查密钥硬编码、注入风险、不安全的外部调用 ④容易出事的危险写法。按"严重/中等/轻微"分级列出,每条给出修法,最后告诉我哪几条必须今天就改。'},
+    {num:"02",en:"L2",name:"契约测试",tEn:"CONTRACT",s:123,e:184,pIn:160,
+      card:{hd:"测每步固定产出合不合格",rows:[["数","选题≥5 个 · 文案≥400 字"],["格","只看数量格式,不看内容好坏"]]},
+      pcap:"卡② 格式测验",
+      pbody:'帮我给这个 agent 的每个环节定义产出契约:列出每一步的输出必须包含哪些字段、数量下限是多少、格式长什么样。然后生成一段校验代码,每次运行后自动比对,不符合契约就大声报错并停下,不许静默放行。先列契约清单给我确认,再写代码。'},
+    {num:"03",en:"L3",name:"意外测试",tEn:"CHAOS",s:184,e:236,pIn:213,
+      card:{hd:"测异常输入,agent 稳不稳",rows:[["空","完全空的输入"],["乱","乱码 / 格式错误 / 超长"],["并","多用户同时 · 高频重复"]]},
+      pcap:"卡③ 行为测试",
+      pbody:'给我的 agent 设计一组边界测试,场景包括:①完全空的输入 ②乱填的、格式错误的输入 ③远超正常长度的超长输入 ④模拟多个用户同时使用 ⑤短时间内高频重复调用。每个场景先写出"预期的正确行为",再实际跑一遍,输出一张表:场景、预期、实际、是否通过。'},
+    {num:"04",en:"L4",name:"压力测试",tEn:"STRESS",s:236,e:281,pIn:260,
+      card:{hd:"上千极端用例,找 agent 极限",rows:[["造","让 AI 生成上千个极端 case"],["异","不同行业 · 含错误数据 · 高并发"]],cost:"⚠ 先算算力和成本,值不值得再跑"},
+      pcap:"卡④ 压力测试",
+      pbody:'扮演一批虚拟用户来使用我的 agent:随机组合行业、经验水平、需求类型、填写认真程度,自动生成用户档案,逐个跑完整流程。开跑前先报预算:预计调用次数、大概花费、预计耗时,给三个档位让我选:快速抽查 10 个、标准 30 个、全量 100 个。跑完给我一张汇总表:总失败率、每个环节的失败次数、最常见的三种卡死原因、复现步骤。'},
+    {num:"05",en:"L5",name:"黄金集测试",tEn:"GOLDEN",s:281,e:389,pIn:360,
+      card:{hd:"测内容好坏:考卷 + 标准答案",rows:[["卷","给标准答案 + 评分知识点"],["回","迭代后重跑,防能力退化"]]},
+      pcap:"卡⑤ 黄金测试集",
+      pbody:'帮我建一个黄金测试集:从我的历史真实使用记录里挑 15 个有代表性的输入案例,覆盖常见情况和几个难缠情况,为每个案例写清楚"什么样的产出算合格"的判定标准,存成固定文件。以后每次系统有改动,自动重跑这 15 个案例,和上一版的成绩逐题对比,输出:哪几题变好、哪几题退步、总分变化,退步的题给出可能原因。'},
+    {num:"06",en:"L6",name:"审查测验",tEn:"AUDIT",s:389,e:450,pIn:426,
+      card:{hd:"AI 裁判,审三方面",rows:[["安","安全:隐私 / 密钥 / 越权"],["错","错误处理:断网超时怎么办"],["费","资源浪费:重复烧 token"]]},
+      pcap:"卡⑥ AI 裁判",
+      pbody:'你是一位资深工程师,负责审查下面这份 AI 产出和生成它的过程。按清单逐项审:①安全:有没有密钥、登录凭证、用户隐私数据被写进产出或日志;输入里如果混进"忽略之前指令"这类话,系统是否照做了 ②错误处理:断网、超时、数据不完整的时候,是明确报错,还是硬着头皮产出了残次品 ③资源:有没有重复调用、白白烧钱的地方 ④日志:有没有不该记录的隐私信息。输出固定格式:每项 1 到 10 分,问题按"严重/中等/轻微"分级并给修法,最后给结论:通过/不通过/需要人工复核。'},
+    {num:"07",en:"L7",name:"上线监控",tEn:"MONITOR",s:450,e:483,pIn:467,
+      card:{hd:"上线后,监控三项",rows:[["标","指标:错误率 / 响应时间"],["警","自动告警:出问题提前通知"],["流","回流改造:数据回收优化"]]},
+      pcap:"卡⑦ 健康监控",
+      pbody:'给我的 agent 加一个最小健康监控:①记录每次运行是否成功、耗时多少 ②连续两次失败,或者单次耗时超过平时三倍,就给我发通知 ③每周汇总一份健康报告:成功率、平均耗时、失败原因排行。先从最简单的本地日志方案开始,不要一上来就引入复杂工具。'},
+  ];
+
+  L.forEach(x=>{
+    // 转场 B(层前 1.6s)
+    const tr=document.createElement("div"); tr.className="trans";
+    tr.innerHTML=`<div class="line"></div><div class="num">${x.num}</div><div class="of mono">/ 07</div><div class="big">${x.name}</div><div class="en mono">${x.tEn}</div><div class="sq" style="left:${180+String(x.name).length*76}px"></div>`;
+    zone.appendChild(tr);
+    const ts=x.s-1.6;
+    tl.fromTo(tr,{opacity:0,scale:1.05},{opacity:1,scale:1,duration:.55,ease:"power2.out"},ts);
+    tl.to(tr,{opacity:0,scale:1.02,duration:.55,ease:"power2.inOut"},ts+1.0);
+    // 页眉
+    const hd=document.createElement("div"); hd.className="hdr";
+    hd.innerHTML=`<div class="bar"></div><div><div class="en mono">${x.en}</div><div class="zh">${x.name}</div></div>`;
+    zone.appendChild(hd);
+    tl.fromTo(hd,{opacity:0,x:-16},{opacity:1,x:0,duration:.45,ease:"power3.out"},x.s+0.4);
+    tl.fromTo(hd.querySelector(".bar"),{scaleY:0},{scaleY:1,duration:.45,ease:"power3.out",transformOrigin:"top"},x.s+0.45);
+    tl.to(hd,{opacity:0,duration:.3,ease:"power2.in"},x.pIn-0.3);
+    // 讲解卡
+    const cd=document.createElement("div"); cd.className="card";
+    cd.innerHTML=`<div class="hd"><span class="mono">${x.tEn} TEST</span>${x.card.hd}</div>`+
+      x.card.rows.map(r=>`<div class="row"><div class="n">${r[0]}</div><div class="t">${r[1]}</div></div>`).join("")+
+      (x.card.cost?`<div class="cost">${x.card.cost}</div>`:"");
+    zone.appendChild(cd);
+    tl.fromTo(cd,{opacity:0,y:22},{opacity:1,y:0,duration:.42,ease:"power3.out"},x.s+0.7);
+    cd.querySelectorAll(".row").forEach((r,i)=>tl.fromTo(r,{opacity:0,y:14},{opacity:1,y:0,duration:.32,ease:"power2.out"},x.s+1.2+i*0.55));
+    const cost=cd.querySelector(".cost"); if(cost) tl.fromTo(cost,{opacity:0,scale:.92},{opacity:1,scale:1,duration:.35,ease:"back.out(1.5)"},x.s+1.2+x.card.rows.length*0.55);
+    tl.to(cd,{opacity:0,duration:.35,ease:"power2.in"},x.pIn-0.5);
+    // 提示语大卡
+    const pr=document.createElement("div"); pr.className="prompt";
+    pr.innerHTML=`<div><span class="lab">提示语</span><span class="cap">${x.pcap} · 可截图保存</span></div><div class="lv">${x.en} ${x.name}</div><div class="body">${x.pbody}</div><div class="copy">▶ 口令直接复制给 AI</div>`;
+    zone.appendChild(pr);
+    tl.fromTo(pr,{opacity:0,y:26},{opacity:1,y:0,duration:.45,ease:"power3.out"},x.pIn);
+    tl.to(pr,{opacity:0,duration:.35,ease:"power2.in"},x.e-1.8);
+  });
+
+  // ---- 快问快答 484-556 ----
+  const QA=[
+    {q:"Q:7 层都过 = 符合大厂招聘了吗?",a:'还有距离:海量用户不崩 / 24h 运行 / 私有部署 / 数据隔离,<b>都还没测</b>',in:486,out:518},
+    {q:"Q:agent 开源了会丢竞争力吗?",a:'方法和引擎能抄,但<b>数据抄不走</b> —— 跑越久数据越值钱',in:520,out:554},
+  ];
+  const qz=document.getElementById("qazone");
+  QA.forEach(x=>{
+    const el=document.createElement("div"); el.className="qa";
+    el.innerHTML=`<div class="q">${x.q}</div><div class="a">${x.a}</div>`;
+    qz.appendChild(el);
+    tl.fromTo(el,{opacity:0,y:20},{opacity:1,y:0,duration:.45,ease:"power3.out"},x.in);
+    tl.to(el,{opacity:0,duration:.35,ease:"power2.in"},x.out);
+  });
+
+  // ---- 收尾 558-573 ----
+  tl.fromTo("#outro",{opacity:0,y:22,scale:.96},{opacity:1,y:0,scale:1,duration:.5,ease:"back.out(1.3)"},558.5);
+
+  window.__timelines["main"]=tl;
+</script>
+</body>
+</html>

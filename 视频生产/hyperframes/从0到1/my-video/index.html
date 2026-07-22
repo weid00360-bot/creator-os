@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <script src="gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Hiragino Sans GB"; src: local("Hiragino Sans GB"); }
+      @font-face { font-family: "PingFang SC"; src: local("PingFang SC"); }
+      @font-face { font-family: "Menlo"; src: local("Menlo"); }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; }
+      body { font-family: "Hiragino Sans GB", "PingFang SC", sans-serif; }
+      .mono { font-family: "Menlo", "SF Mono", monospace; }
+
+      .bg { position: absolute; inset: 0; z-index: 0;
+        background: linear-gradient(135deg, #FBE7D2 0%, #F1DCEC 34%, #DDE3F8 66%, #DBF0E6 100%); }
+      .bg::before { content:""; position:absolute; inset:0;
+        background: radial-gradient(55% 45% at 22% 12%, rgba(255,255,255,0.7), transparent 66%); }
+      .bg::after { content:""; position:absolute; inset:0;
+        background: radial-gradient(50% 50% at 88% 92%, rgba(120,150,240,0.20), transparent 70%); }
+
+      #content { position: absolute; inset: 0; z-index: 2; }
+      .chrome { position:absolute; top:48px; left:64px; right:64px; display:flex; justify-content:space-between;
+        font-size:30px; font-weight:800; color:#1A1A1A; opacity:.85; z-index:9; }
+      .chrome .r { color:#8A8780; }
+
+      .sec { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:120px 140px; }
+
+      .glass { background: linear-gradient(150deg, rgba(255,255,255,0.74), rgba(255,255,255,0.5) 55%, rgba(255,255,255,0.62));
+        border: 1.5px solid rgba(255,255,255,0.9); border-radius: 32px;
+        box-shadow: 0 24px 58px rgba(80,80,120,0.14), inset 0 1.5px 1px rgba(255,255,255,0.95); }
+
+      .s1-kicker { font-size:46px; font-weight:700; color:#8A8780; }
+      .s1-hero { font-size:150px; font-weight:900; color:#1F4ED8; line-height:1.08; margin-top:18px; }
+      .s1-sub { font-size:52px; font-weight:700; color:#1A1A1A; margin-top:34px; }
+      .s1-punch { margin-top:44px; }
+      .s1-punch span { position:relative; display:inline-block; color:#1A1A1A; font-size:68px; font-weight:900; letter-spacing:1px; padding:0 8px 14px; }
+      .s1-punch span::after { content:""; position:absolute; left:-3%; right:-3%; bottom:-8px; height:38px; z-index:-1;
+        background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 56" preserveAspectRatio="none"><path d="M6,34 C120,22 260,40 420,30 C580,20 730,38 894,26 L890,48 C720,56 560,42 400,50 C240,58 110,46 10,50 Z" fill="rgba(226,59,44,0.5)"/></svg>') no-repeat center / 100% 100%; }
+      .s1-final { font-size:54px; font-weight:800; color:#1A1A1A; margin-top:48px; position:relative; }
+      .s1-final b { color:#1F4ED8; font-weight:900; }
+      .s1-underline { height:12px; width:300px; background:#E23B2C; border-radius:6px; margin:10px auto 0; }
+
+      .s2-tab { background:#1F4ED8; color:#fff; font-size:40px; font-weight:900; padding:14px 32px; border-radius:40px; }
+      .s2-q { font-size:58px; font-weight:900; color:#1A1A1A; margin-top:30px; }
+      .s2-cards { display:flex; gap:34px; margin-top:44px; }
+      .s2-cards .card { width:500px; padding:38px 34px; text-align:left; }
+      .s2-cards .num { width:74px; height:74px; border-radius:18px; background:#1F4ED8; color:#fff; font-size:44px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+      .s2-cards .txt { font-size:42px; font-weight:800; color:#1A1A1A; margin-top:22px; line-height:1.3; }
+      .s2-clash { margin-top:54px; }
+      .s2-clash .bet { font-size:66px; font-weight:900; color:#8A8780; text-decoration:line-through; text-decoration-color:#E23B2C; text-decoration-thickness:6px; }
+      .s2-clash .dot { font-size:66px; font-weight:900; color:#1A1A1A; margin:0 22px; }
+      .s2-clash .do { font-size:66px; font-weight:900; color:#1F4ED8; }
+
+      .s3 { align-items:flex-start; justify-content:flex-start; padding:0; }
+      .s3-shot { position:absolute; right:60px; top:150px; width:940px; border-radius:22px; overflow:hidden;
+        border:1px solid rgba(255,255,255,0.8); box-shadow:0 40px 90px rgba(70,70,110,0.28); transform:rotate(-1.6deg); }
+      .s3-shot .bar { height:44px; background:#161B22; display:flex; align-items:center; gap:9px; padding:0 18px; }
+      .s3-shot .bar i { width:14px; height:14px; border-radius:7px; display:block; }
+      .s3-shot .bar .u { color:#7D8590; font-size:20px; margin-left:10px; }
+      .s3-shot img { width:100%; display:block; }
+      .s3-left { position:absolute; left:90px; top:176px; width:1040px; text-align:left; }
+      .s3-kicker { display:inline-block; font-size:30px; font-weight:800; color:#E23B2C; letter-spacing:3px; padding:14px 30px; border-radius:40px; }
+      .s3-card { padding:44px 52px; margin-top:22px; }
+      .s3-card .row { display:flex; align-items:center; justify-content:space-between; }
+      .s3-name { font-size:86px; font-weight:900; color:#1A1A1A; }
+      .s3-badge { background:#1A1A1A; color:#E0A100; font-size:38px; font-weight:900; padding:14px 26px; border-radius:14px; white-space:nowrap; }
+      .s3-desc { font-size:46px; font-weight:800; color:#1A1A1A; margin-top:24px; }
+      .s3-desc b { color:#1F4ED8; font-weight:900; }
+      .s3-chips { margin-top:22px; white-space:nowrap; }
+      .s3-chips .chip { display:inline-block; font-size:31px; font-weight:800; color:#1A1A1A; padding:13px 20px; margin-right:10px; }
+
+      /* ===== 通用组件（延用 demo 视觉） ===== */
+      .tab { background:#1F4ED8; color:#fff; font-size:40px; font-weight:900; padding:14px 32px; border-radius:40px; }
+      .kick { display:inline-block; font-size:30px; font-weight:800; color:#E23B2C; letter-spacing:3px; padding:14px 30px; border-radius:40px; }
+      .tcard { padding:40px 52px; margin-top:26px; text-align:left; width:1240px; }
+      .tcard .row { display:flex; align-items:center; justify-content:space-between; gap:30px; }
+      .tcard .name { font-size:78px; font-weight:900; color:#1A1A1A; }
+      .tcard .badge { background:#1A1A1A; color:#E0A100; font-size:36px; font-weight:900; padding:14px 26px; border-radius:14px; white-space:nowrap; }
+      .tcard .desc { font-size:44px; font-weight:800; color:#1A1A1A; margin-top:22px; line-height:1.35; }
+      .tcard .desc b { color:#1F4ED8; font-weight:900; }
+      .crow { margin-top:28px; }
+      .crow .chip { display:inline-block; font-size:33px; font-weight:800; color:#1A1A1A; padding:14px 24px; margin:0 8px; }
+      .line { font-size:46px; font-weight:800; color:#1A1A1A; margin-top:34px; }
+      .line b { color:#1F4ED8; font-weight:900; }
+      .sub { font-size:50px; font-weight:900; color:#1A1A1A; margin-top:40px; }
+      .sub b { color:#1F4ED8; }
+      .punch { margin-top:44px; }
+      .punch span { position:relative; display:inline-block; color:#1A1A1A; font-size:62px; font-weight:900; letter-spacing:1px; padding:0 8px 14px; }
+      .punch span::after { content:""; position:absolute; left:-3%; right:-3%; bottom:-8px; height:36px; z-index:-1;
+        background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 56" preserveAspectRatio="none"><path d="M6,34 C120,22 260,40 420,30 C580,20 730,38 894,26 L890,48 C720,56 560,42 400,50 C240,58 110,46 10,50 Z" fill="rgba(226,59,44,0.5)"/></svg>') no-repeat center / 100% 100%; }
+      .bigq { font-size:86px; font-weight:900; color:#1F4ED8; line-height:1.2; margin-top:36px; }
+      .strike { font-size:52px; font-weight:900; color:#8A8780; text-decoration:line-through; text-decoration-color:#E23B2C; text-decoration-thickness:6px; margin-top:30px; }
+      .mini { display:flex; gap:30px; margin-top:36px; justify-content:center; }
+      .mini .mc { padding:32px 36px; text-align:left; }
+      .mini .mn { font-size:58px; font-weight:900; color:#1F4ED8; }
+      .mini .mt { font-size:34px; font-weight:800; color:#1A1A1A; margin-top:10px; line-height:1.3; }
+      .duo { display:flex; gap:34px; margin-top:34px; }
+      .duo .tcard { width:760px; margin-top:0; }
+      .duo .tcard .name { font-size:62px; }
+      .duo .tcard .badge { font-size:30px; }
+      .gray { color:#8A8780; }
+      .red { color:#E23B2C; }
+
+      .chain { display:flex; align-items:center; gap:20px; margin-top:44px; }
+      .chain .cnode { padding:22px 34px; font-size:40px; font-weight:900; color:#1A1A1A; }
+      .chain .carr { font-size:44px; font-weight:900; color:#E23B2C; }
+      .chain .cloop { font-size:52px; font-weight:900; color:#1F4ED8; margin-left:6px; }
+
+      .sig { font-size:56px; font-weight:900; color:#1A1A1A; margin-top:56px; }
+      .sig b { color:#1F4ED8; }
+
+      /* ===== 全局进度条 ===== */
+      .prog { position:absolute; top:112px; left:50%; transform:translateX(-50%); width:1240px; z-index:9; }
+      .prog .segs { display:flex; gap:6px; }
+      .prog .pseg { position:relative; height:12px; border-radius:6px; overflow:hidden; flex:1;
+        background:rgba(255,255,255,0.55); border:1px solid rgba(255,255,255,0.85);
+        box-shadow:0 4px 12px rgba(80,80,120,0.10); }
+      .prog .pfill { position:absolute; inset:0; background:#1F4ED8; border-radius:6px;
+        transform:scaleX(0); transform-origin:left center; }
+      .prog .labs { display:flex; gap:6px; margin-bottom:8px; }
+      .prog .plab { flex:1; text-align:center; font-size:21px; font-weight:800; color:#1A1A1A; opacity:.32; white-space:nowrap; }
+      .prog .pseg.w2, .prog .plab.w2 { flex:1.6; }
+
+      /* ===== 底部常驻一行 ===== */
+      .footline { position:absolute; bottom:34px; left:0; right:0; text-align:center; z-index:9;
+        font-size:26px; font-weight:700; color:#8A8780; letter-spacing:2px; }
+      .footline b { color:#1F4ED8; font-weight:800; }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-qbnw" id="root" data-composition-id="main" data-start="0" data-duration="541" data-width="1920" data-height="1080">
+      <div data-hf-id="hf-m7dd" class="bg"></div>
+
+      <div data-hf-id="hf-hzvi" id="content" class="clip" data-start="0" data-duration="541" data-track-index="1">
+        <div data-hf-id="hf-6ex2" class="chrome"><span data-hf-id="hf-woc1">迪迪 · 从 0 到 1</span><span data-hf-id="hf-pir8" class="r">新媒体制作 · 工作流程</span></div>
+
+        <div data-hf-id="hf-0qus" class="prog">
+          <div data-hf-id="hf-imn8" class="labs">
+            <div data-hf-id="hf-9noh" class="plab pl1">选题</div><div data-hf-id="hf-cmuk" class="plab pl2">文案</div><div data-hf-id="hf-bppa" class="plab pl3">字幕</div><div data-hf-id="hf-ayyg" class="plab pl4">成片</div><div data-hf-id="hf-e0u9" class="plab pl5">发布复盘</div><div data-hf-id="hf-s746" class="plab pl6 w2">地基×3 · skill</div><div data-hf-id="hf-6o1v" class="plab pl7">Agent</div>
+          </div>
+          <div data-hf-id="hf-oaya" class="segs">
+            <div data-hf-id="hf-f4jf" class="pseg"><div data-hf-id="hf-p1fw" class="pfill pf1"></div></div>
+            <div data-hf-id="hf-yvln" class="pseg"><div data-hf-id="hf-xpbr" class="pfill pf2"></div></div>
+            <div data-hf-id="hf-yham" class="pseg"><div data-hf-id="hf-tr7q" class="pfill pf3"></div></div>
+            <div data-hf-id="hf-y2zl" class="pseg"><div data-hf-id="hf-4mpd" class="pfill pf4"></div></div>
+            <div data-hf-id="hf-xook" class="pseg"><div data-hf-id="hf-3v1k" class="pfill pf5"></div></div>
+            <div data-hf-id="hf-6tl2" class="pseg w2"><div data-hf-id="hf-cixf" class="pfill pf6"></div></div>
+            <div data-hf-id="hf-xadj" class="pseg"><div data-hf-id="hf-8kte" class="pfill pf7"></div></div>
+          </div>
+        </div>
+
+        <div data-hf-id="hf-3z6m" class="footline">所有 <b data-hf-id="hf-w3bq">skill</b> 和 <b data-hf-id="hf-ngp2">agent</b> 汇总版 · 主页群内分享</div>
+
+        <div data-hf-id="hf-cwh9" class="sec s1" data-layout-allow-overlap="">
+          <div data-hf-id="hf-jkkf" class="s1-kicker">如果现在让你，马上做一条视频</div>
+          <div data-hf-id="hf-k00m" class="s1-hero">你的第一步，是什么？</div>
+          <div data-hf-id="hf-6c42" class="s1-sub">很多人，就卡在这。</div>
+          <div data-hf-id="hf-a3uz" class="s1-punch"><span data-hf-id="hf-l3hu">不是不会做，是流程乱了</span></div>
+          <div data-hf-id="hf-psat" class="s1-final">这一期，把流程摊开 —— <b data-hf-id="hf-siti">从 0 到 1</b><div data-hf-id="hf-9737" class="s1-underline"></div></div>
+        </div>
+
+        <div data-hf-id="hf-gula" class="sec s2" data-layout-allow-overlap="">
+          <div data-hf-id="hf-8t1y" class="s2-tab">第一步 · 选题</div>
+          <div data-hf-id="hf-o1aq" class="s2-q">先回答三个问题：</div>
+          <div data-hf-id="hf-qe7l" class="s2-cards">
+            <div data-hf-id="hf-osmi" class="card glass s2-c1"><div data-hf-id="hf-1dhv" class="num">1</div><div data-hf-id="hf-8nmf" class="txt">这题，有没有人要看？</div></div>
+            <div data-hf-id="hf-kuih" class="card glass s2-c2"><div data-hf-id="hf-0z6u" class="num">2</div><div data-hf-id="hf-koqk" class="txt">同行，做到什么程度？</div></div>
+            <div data-hf-id="hf-k2uo" class="card glass s2-c3"><div data-hf-id="hf-0kvt" class="num">3</div><div data-hf-id="hf-oliw" class="txt">评论区，在追问什么？</div></div>
+          </div>
+          <div data-hf-id="hf-zqjz" class="s2-clash"><span data-hf-id="hf-e6ew" class="bet">空想＝赌</span><span data-hf-id="hf-hql7" class="dot">·</span><span data-hf-id="hf-57hz" class="do">靠数据＝做</span></div>
+        </div>
+
+        <div data-hf-id="hf-kspb" class="sec s3" data-layout-allow-overlap="">
+          <div data-hf-id="hf-h0ez" class="s3-shot">
+            <div data-hf-id="hf-ufsv" class="bar"><i data-hf-id="hf-5rkq" style="background:#E5484D"></i><i data-hf-id="hf-vvox" style="background:#E0A100"></i><i data-hf-id="hf-kb5z" style="background:#3FB950"></i><span data-hf-id="hf-gj2d" class="u mono">github.com/assafelovic/gpt-researcher</span></div>
+            <img data-hf-id="hf-47us" src="gh_gpt.png" crossorigin="anonymous">
+          </div>
+          <div data-hf-id="hf-vf04" class="s3-left">
+            <div data-hf-id="hf-5x65" class="s3-kicker glass mono">选题主力 · 其一 / SOURCE-01</div>
+            <div data-hf-id="hf-winh" class="s3-card glass">
+              <div data-hf-id="hf-thy4" class="row"><div data-hf-id="hf-t6qp" class="s3-name mono">gpt-researcher</div><div data-hf-id="hf-s05g" class="s3-badge">★ GitHub 2.8万星</div></div>
+              <div data-hf-id="hf-upce" class="s3-desc">给 AI 装上 <b data-hf-id="hf-ylmh">深度调研</b> 能力</div>
+            </div>
+            <div data-hf-id="hf-y4vc" class="s3-chips">
+              <span data-hf-id="hf-pljz" class="chip glass c1">派 agent 出去</span><span data-hf-id="hf-idgv" class="chip glass c2">几十个信息源</span><span data-hf-id="hf-0yzj" class="chip glass c3">交叉验证</span><span data-hf-id="hf-usbw" class="chip glass c4">带引用报告</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- S3b 举例：AI 盘点视频 61.3–79.2 -->
+        <div data-hf-id="hf-0ma3" class="sec s3b" data-layout-allow-overlap="">
+          <div data-hf-id="hf-zk4u" class="kick glass mono s3b-k">举个例子 · 做一期 AI 盘点视频</div>
+          <div data-hf-id="hf-hjoi" class="strike s3b-old">普通做法：一个平台一个平台，自己去翻</div>
+          <div data-hf-id="hf-1w49" class="sub s3b-new">有了它：<b data-hf-id="hf-5bnx">你只说一句话</b></div>
+          <div data-hf-id="hf-z5x9" class="crow">
+            <span data-hf-id="hf-nmnw" class="chip glass s3b-c1">最近谁在讨论</span><span data-hf-id="hf-yxb0" class="chip glass s3b-c2">哪些项目火</span><span data-hf-id="hf-qcdu" class="chip glass s3b-c3">争议点在哪</span>
+          </div>
+          <div data-hf-id="hf-ebd7" class="punch s3b-p"><span data-hf-id="hf-nvag">它就是你全网的调研入口</span></div>
+        </div>
+
+        <!-- S4 last30days 79.2–107.2 -->
+        <div data-hf-id="hf-dqi6" class="sec s4" data-layout-allow-overlap="">
+          <div data-hf-id="hf-deo3" class="kick glass mono s4-k">选题主力 · 其二 / SOURCE-02</div>
+          <div data-hf-id="hf-cp9q" class="tcard glass s4-card">
+            <div data-hf-id="hf-lt04" class="row"><div data-hf-id="hf-adci" class="name mono">last30days</div><div data-hf-id="hf-yq70" class="badge s4-badge">★ GitHub 5万颗星</div></div>
+            <div data-hf-id="hf-8ij6" class="desc s4-desc">把话题近 30 天的<b data-hf-id="hf-20vq">真实讨论</b>，全扒下来</div>
+          </div>
+          <div data-hf-id="hf-tiu7" class="sub s4-use">我用它干嘛？—— <b data-hf-id="hf-p62s">验货</b></div>
+          <div data-hf-id="hf-47o1" class="crow">
+            <span data-hf-id="hf-ayr3" class="chip glass s4-c1">到底有没有人聊</span><span data-hf-id="hf-6j61" class="chip glass s4-c2">热度是真是假</span><span data-hf-id="hf-znev" class="chip glass s4-c3">吐槽点在哪里</span>
+          </div>
+          <div data-hf-id="hf-4h83" class="line s4-l">查回来的真实评论 → 顺手变成文案的<b data-hf-id="hf-cagh">痛点素材</b></div>
+        </div>
+
+        <!-- S5 MediaCrawler 107.2–120.8 -->
+        <div data-hf-id="hf-hrep" class="sec s5" data-layout-allow-overlap="">
+          <div data-hf-id="hf-x7d4" class="kick glass mono s5-k">工具箱补位 / TOOLBOX</div>
+          <div data-hf-id="hf-q2q9" class="tcard glass s5-card">
+            <div data-hf-id="hf-km31" class="row"><div data-hf-id="hf-azdq" class="name mono">MediaCrawler</div><div data-hf-id="hf-i8u3" class="badge s5-badge">评论抓取 · 很强</div></div>
+            <div data-hf-id="hf-m1b7" class="desc s5-desc">抖音 · 小红书 · 快手，内容和评论<b data-hf-id="hf-pgif">全能抓</b></div>
+          </div>
+          <div data-hf-id="hf-ick1" class="line s5-l">正好补上前两个<b data-hf-id="hf-w8vb">偏海外</b>的短板</div>
+        </div>
+
+        <!-- S6 打分工序 120.8–133.5 -->
+        <div data-hf-id="hf-lnvw" class="sec s6" data-layout-allow-overlap="">
+          <div data-hf-id="hf-ydy6" class="strike s6-half">工具搜回来，只是半成品</div>
+          <div data-hf-id="hf-59s9" class="kick glass mono s6-k">我这边还有一道 · 别人没有的工序</div>
+          <div data-hf-id="hf-qh7c" class="tcard glass s6-card"><div data-hf-id="hf-juz9" class="desc" style="margin-top:0">所有选题，按<b data-hf-id="hf-cz8a">我账号的目标</b>，打一轮分</div></div>
+          <div data-hf-id="hf-1nvs" class="punch s6-p"><span data-hf-id="hf-9nqh">分高的，才是 TOP 选题</span></div>
+        </div>
+
+        <!-- S7 第二步文案 intro 133.5–145.0 -->
+        <div data-hf-id="hf-phmn" class="sec s7" data-layout-allow-overlap="">
+          <div data-hf-id="hf-vywa" class="tab s7-tab">第二步 · 文案</div>
+          <div data-hf-id="hf-he6x" class="sub s7-cold">题定了要写稿，先泼一盆冷水：</div>
+          <div data-hf-id="hf-x01p" class="punch s7-p"><span data-hf-id="hf-a5p0">AI 直接写的稿子，全是塑料味</span></div>
+          <div data-hf-id="hf-u00i" class="line s7-l">所以我拆成<b data-hf-id="hf-gg19">三道工序</b>，每道一个 skill</div>
+        </div>
+
+        <!-- S8 套路库 145.0–167.5 -->
+        <div data-hf-id="hf-edu2" class="sec s8" data-layout-allow-overlap="">
+          <div data-hf-id="hf-ot0o" class="kick glass mono s8-k">工序一 / SKILL-01</div>
+          <div data-hf-id="hf-4yxe" class="tcard glass s8-card">
+            <div data-hf-id="hf-l0e2" class="row"><div data-hf-id="hf-gpe4" class="name">套路库</div><div data-hf-id="hf-blb0" class="badge">我的知识库</div></div>
+            <div data-hf-id="hf-qsjo" class="desc s8-desc"><b data-hf-id="hf-5wky">34 张</b>爆款拆解卡，蒸馏出来的</div>
+          </div>
+          <div data-hf-id="hf-x34l" class="mini">
+            <div data-hf-id="hf-kocc" class="mc glass s8-m1"><div data-hf-id="hf-p1jt" class="mn">9 类</div><div data-hf-id="hf-44kg" class="mt">什么样的题会爆</div></div>
+            <div data-hf-id="hf-tc87" class="mc glass s8-m2"><div data-hf-id="hf-cf3h" class="mn">14 招</div><div data-hf-id="hf-3iud" class="mt">开头留人的钩子</div></div>
+            <div data-hf-id="hf-pe46" class="mc glass s8-m3"><div data-hf-id="hf-sl5v" class="mn">中段</div><div data-hf-id="hf-rvpq" class="mt">怎么讲不掉人 · 引导怎么埋</div></div>
+          </div>
+          <div data-hf-id="hf-iak7" class="line s8-l">它管<b data-hf-id="hf-2txv">骨架</b>：前 3 秒抓人 · 卖点怎么提 · 收尾促收藏关注</div>
+        </div>
+
+        <!-- S9 人味 167.5–199.6 -->
+        <div data-hf-id="hf-3qvx" class="sec s9" data-layout-allow-overlap="">
+          <div data-hf-id="hf-oiz4" class="kick glass mono s9-k">工序二 / SKILL-02</div>
+          <div data-hf-id="hf-up7p" class="tcard glass s9-card">
+            <div data-hf-id="hf-mzx7" class="row"><div data-hf-id="hf-j39f" class="name">人味 skill</div><div data-hf-id="hf-ofco" class="badge s9-badge">★ 底层 humanizer · 2.7万星</div></div>
+            <div data-hf-id="hf-hpgm" class="desc s9-desc">把 AI 腔，改成<b data-hf-id="hf-i55s">像口语说出来的话</b></div>
+          </div>
+          <div data-hf-id="hf-9ro3" class="sub s9-rules">我又加了三条自己的规矩：</div>
+          <div data-hf-id="hf-5el4" class="crow">
+            <span data-hf-id="hf-z1zf" class="chip glass s9-r1">只做减法，不瞎改</span><span data-hf-id="hf-xmmj" class="chip glass s9-r2">保留口语词</span><span data-hf-id="hf-f3le" class="chip glass s9-r3">段尾不硬凹金句</span>
+          </div>
+          <div data-hf-id="hf-cuxz" class="punch s9-p"><span data-hf-id="hf-svx0">念出来像我说的话，不像机器播报</span></div>
+        </div>
+
+        <!-- S10 预审 199.6–224.5 -->
+        <div data-hf-id="hf-j0xv" class="sec s10" data-layout-allow-overlap="">
+          <div data-hf-id="hf-y1l0" class="kick glass mono s10-k">工序三 / SKILL-03</div>
+          <div data-hf-id="hf-zww1" class="tcard glass s10-card">
+            <div data-hf-id="hf-ne88" class="row"><div data-hf-id="hf-e47r" class="name">预审 skill</div><div data-hf-id="hf-675f" class="badge">发布前风控</div></div>
+            <div data-hf-id="hf-g1em" class="desc s10-desc">查<b data-hf-id="hf-w4m4">事实</b> · 查<b data-hf-id="hf-it68">来源</b> · 查<b data-hf-id="hf-o3zn">平台风险</b></div>
+          </div>
+          <div data-hf-id="hf-50a3" class="crow">
+            <span data-hf-id="hf-6vad" class="chip glass s10-c1">红线库按平台分装</span><span data-hf-id="hf-lwug" class="chip glass s10-c2">抖音一套 · 小红书一套</span><span data-hf-id="hf-7j7n" class="chip glass s10-c3">AI 内容要打标</span>
+          </div>
+          <div data-hf-id="hf-tqfr" class="punch s10-p"><span data-hf-id="hf-kug6">错一次事实 ＝ 信任基本清零</span></div>
+          <div data-hf-id="hf-i8l4" class="line s10-l">所以这一道，<b data-hf-id="hf-gcg9">一定省不了</b></div>
+        </div>
+
+        <!-- S11 Whisper 224.5–253.2 -->
+        <div data-hf-id="hf-j6ww" class="sec s11" data-layout-allow-overlap="">
+          <div data-hf-id="hf-1aob" class="tab s11-tab">第三步 · 字幕</div>
+          <div data-hf-id="hf-kt0e" class="tcard glass s11-card">
+            <div data-hf-id="hf-m7b5" class="row"><div data-hf-id="hf-ae7o" class="name mono">Whisper</div><div data-hf-id="hf-9x2h" class="badge s11-badge">★ GitHub 10.4万星</div></div>
+            <div data-hf-id="hf-zb16" class="desc s11-desc">开源语音转文字的<b data-hf-id="hf-j7bk">天花板</b></div>
+          </div>
+          <div data-hf-id="hf-30qy" class="crow">
+            <span data-hf-id="hf-qptk" class="chip glass s11-c1">词级转写</span><span data-hf-id="hf-ts3f" class="chip glass s11-c2">每个字带时间戳</span><span data-hf-id="hf-hxqc" class="chip glass s11-c3">字幕卡着语速走</span><span data-hf-id="hf-1yx9" class="chip glass s11-c4">本地跑 · 不花钱</span>
+          </div>
+          <div data-hf-id="hf-tq5l" class="line s11-tts">不想真人配音？后面接个 <b data-hf-id="hf-s7oy">TTS</b> —— 先跑通流程，音色以后升级</div>
+        </div>
+
+        <!-- S12 成片A 253.2–279.0 -->
+        <div data-hf-id="hf-g0n9" class="sec s12" data-layout-allow-overlap="">
+          <div data-hf-id="hf-fvev" class="tab s12-tab">第四步 · 成片</div>
+          <div data-hf-id="hf-i98r" class="strike s12-old">多数人默认：打开剪映</div>
+          <div data-hf-id="hf-y4bg" class="duo">
+            <div data-hf-id="hf-y4o7" class="tcard glass s12-h"><div data-hf-id="hf-mlm6" class="row"><div data-hf-id="hf-hxsm" class="name mono">HyperFrames</div><div data-hf-id="hf-5g50" class="badge">★ 3.3万星</div></div></div>
+            <div data-hf-id="hf-dq1p" class="tcard glass s12-r"><div data-hf-id="hf-ol5b" class="row"><div data-hf-id="hf-ordh" class="name mono">Remotion</div><div data-hf-id="hf-bdp1" class="badge">★ 5.2万星</div></div></div>
+          </div>
+          <div data-hf-id="hf-tpug" class="bigq s12-q">视频不是剪出来的，是写出来的</div>
+          <div data-hf-id="hf-591h" class="line s12-l">脚本里配的数据卡：画好 · 动画加好 · <b data-hf-id="hf-fkhj">按时间戳塞进片子</b></div>
+        </div>
+
+        <!-- S13 成片B 279.0–311.4 -->
+        <div data-hf-id="hf-mq4y" class="sec s13" data-layout-allow-overlap="">
+          <div data-hf-id="hf-c6eq" class="kick glass mono s13-k">你看到的这些 · 都是写出来的</div>
+          <div data-hf-id="hf-2mfx" class="crow">
+            <span data-hf-id="hf-eqb0" class="chip glass s13-c1">知识分享视频</span><span data-hf-id="hf-j0cy" class="chip glass s13-c2">AI 工具演示</span><span data-hf-id="hf-mnyg" class="chip glass s13-c3">数据图卡</span><span data-hf-id="hf-323b" class="chip glass s13-c4">动态字幕</span>
+          </div>
+          <div data-hf-id="hf-folw" class="duo">
+            <div data-hf-id="hf-zo99" class="tcard glass s13-old2"><div data-hf-id="hf-md62" class="desc gray" style="margin-top:0">以前：时间成本高<br data-hf-id="hf-x5px">难以复制</div></div>
+            <div data-hf-id="hf-2cxq" class="tcard glass s13-new2"><div data-hf-id="hf-yqf5" class="desc" style="margin-top:0">现在：AI 自动<b data-hf-id="hf-un80">填内容 · 出动画 · 出成片</b></div></div>
+          </div>
+          <div data-hf-id="hf-kxol" class="line s13-week">像我这种每周更两三条的，<b data-hf-id="hf-0mvk">非常快</b></div>
+          <div data-hf-id="hf-atux" class="line s13-mold">而且能沉淀：编排<b data-hf-id="hf-bbi3">固化成模板</b>，下一条改改内容直接用</div>
+        </div>
+
+        <!-- S14 发布 311.4–337.2 -->
+        <div data-hf-id="hf-ddpb" class="sec s14" data-layout-allow-overlap="">
+          <div data-hf-id="hf-91c4" class="tab s14-tab">第五步 · 发布与复盘</div>
+          <div data-hf-id="hf-bs9e" class="sub s14-loop">片子剪完 ≠ 结束，<b data-hf-id="hf-595y">反馈循环从发布开始</b></div>
+          <div data-hf-id="hf-92m5" class="tcard glass s14-card">
+            <div data-hf-id="hf-s2dc" class="desc" style="margin-top:0">AI 帮我<b data-hf-id="hf-pish">备好</b>：</div>
+            <div data-hf-id="hf-6phh" class="crow" style="margin-top:20px">
+              <span data-hf-id="hf-zvtk" class="chip glass s14-c1">各平台标题 · 简介 · 标签</span><span data-hf-id="hf-l7ek" class="chip glass s14-c2">封面文案 · 发布清单</span>
+            </div>
+          </div>
+          <div data-hf-id="hf-39xs" class="line s14-l">点发布按钮前，<b data-hf-id="hf-qmc6">人再过一遍</b>就好</div>
+        </div>
+
+        <!-- S15 复盘 337.2–371.9 -->
+        <div data-hf-id="hf-ww24" class="sec s15" data-layout-allow-overlap="">
+          <div data-hf-id="hf-xgs8" class="kick glass mono s15-k">发布之后 · 复盘 skill 开始干活</div>
+          <div data-hf-id="hf-ehot" class="duo">
+            <div data-hf-id="hf-kajl" class="tcard glass s15-a"><div data-hf-id="hf-x0dh" class="desc" style="margin-top:0">评论区问题抓出来：<br data-hf-id="hf-rsrt"><b data-hf-id="hf-ui3j">哪里讲清楚了 · 哪里没讲透 · 下一条怎么补</b></div></div>
+            <div data-hf-id="hf-o8nm" class="tcard glass s15-b"><div data-hf-id="hf-bcq9" class="desc" style="margin-top:0">同步后台<b data-hf-id="hf-1rte">全量数据</b><br data-hf-id="hf-szow">看<b data-hf-id="hf-6qvb">留存曲线</b>做归因</div></div>
+          </div>
+          <div data-hf-id="hf-2f1z" class="sub s15-guo">掉人 —— 是<b data-hf-id="hf-74fr">钩子的锅</b>，还是<b data-hf-id="hf-7b5x">结构的锅</b>？</div>
+          <div data-hf-id="hf-pye4" class="tcard glass s15-feed"><div data-hf-id="hf-tsvh" class="desc" style="margin-top:0">最关键：结论<b data-hf-id="hf-tu8n">回喂到选题打分</b> —— 哪个题在你账号数据好，全记下来</div></div>
+          <div data-hf-id="hf-rczi" class="punch s15-p"><span data-hf-id="hf-t80x">复盘不是结束，是下一轮选题的入口</span></div>
+        </div>
+
+        <!-- S16 五步总结 371.9–381.7 -->
+        <div data-hf-id="hf-1noh" class="sec s16" data-layout-allow-overlap="">
+          <div data-hf-id="hf-t8nb" class="sub s16-q">五步下来 —— <b data-hf-id="hf-qz42">没有哪一步是魔法</b></div>
+          <div data-hf-id="hf-rn61" class="chain s16-chain">
+            <span data-hf-id="hf-je6l" class="cnode glass">选题</span><span data-hf-id="hf-4p05" class="carr">→</span>
+            <span data-hf-id="hf-ims3" class="cnode glass">文案</span><span data-hf-id="hf-lya1" class="carr">→</span>
+            <span data-hf-id="hf-vhyc" class="cnode glass">字幕</span><span data-hf-id="hf-n574" class="carr">→</span>
+            <span data-hf-id="hf-77ap" class="cnode glass">成片</span><span data-hf-id="hf-mqw3" class="carr">→</span>
+            <span data-hf-id="hf-kaah" class="cnode glass">发布复盘</span><span data-hf-id="hf-ray7" class="cloop">↻</span>
+          </div>
+          <div data-hf-id="hf-ih6d" class="punch s16-p"><span data-hf-id="hf-57b2">难的是把它们焊成一条，自己会转的线</span></div>
+        </div>
+
+        <!-- S17 地基 intro 381.7–392.5 -->
+        <div data-hf-id="hf-fg26" class="sec s17" data-layout-allow-overlap="">
+          <div data-hf-id="hf-vkcd" class="kick glass mono s17-k">流水线之外 · 还有三类</div>
+          <div data-hf-id="hf-h1yo" class="sub s17-l">不直接干活，但决定这套系统<b data-hf-id="hf-v15p">能不能长久地跑</b></div>
+          <div data-hf-id="hf-mzko" class="s17-big" style="margin-top:44px"><span data-hf-id="hf-wivo" class="tab" style="font-size:64px; padding:24px 56px;">地基 skill × 3</span></div>
+        </div>
+
+        <!-- S18 蒸馏 392.5–424.3 -->
+        <div data-hf-id="hf-10or" class="sec s18" data-layout-allow-overlap="">
+          <div data-hf-id="hf-oven" class="tab s18-tab">地基一 · 蒸馏</div>
+          <div data-hf-id="hf-r4zq" class="duo" style="margin-top:40px">
+            <div data-hf-id="hf-euiy" class="tcard glass s18-nw"><div data-hf-id="hf-ozgc" class="row"><div data-hf-id="hf-k6dl" class="name">女娲 skill</div><div data-hf-id="hf-4byk" class="badge">★ 2.6万星 · 代表作</div></div></div>
+            <div data-hf-id="hf-jta5" class="tcard glass s18-bd"><div data-hf-id="hf-oq7g" class="row"><div data-hf-id="hf-dofj" class="name mono" style="font-size:52px">blogger-distiller</div><div data-hf-id="hf-yqo6" class="badge">我的同思路自用版</div></div></div>
+          </div>
+          <div data-hf-id="hf-3td0" class="crow">
+            <span data-hf-id="hf-uyql" class="chip glass s18-c1">选题角度</span><span data-hf-id="hf-2r33" class="chip glass s18-c2">开头方式</span><span data-hf-id="hf-7d1c" class="chip glass s18-c3">语言节奏</span><span data-hf-id="hf-dn03" class="chip glass s18-c4">观点结构</span>
+          </div>
+          <div data-hf-id="hf-wjao" class="line s18-l">把博主的作品<b data-hf-id="hf-93yi">喂给 AI</b> → 按这种风格改选题 · 改脚本 · 改口播</div>
+          <div data-hf-id="hf-wucv" class="punch s18-p"><span data-hf-id="hf-ur9i">风格学习 · 表达迁移</span></div>
+        </div>
+
+        <!-- S19 自升级 424.3–440.7 -->
+        <div data-hf-id="hf-prug" class="sec s19" data-layout-allow-overlap="">
+          <div data-hf-id="hf-2l2l" class="tab s19-tab">地基二 · 自升级</div>
+          <div data-hf-id="hf-fbli" class="tcard glass s19-card">
+            <div data-hf-id="hf-obwf" class="row"><div data-hf-id="hf-cgjm" class="name mono" style="font-size:62px">self-learning skills</div><div data-hf-id="hf-v99e" class="badge">代表作</div></div>
+            <div data-hf-id="hf-uzbf" class="desc s19-desc">把<b data-hf-id="hf-430k">踩中的坑</b>记下来，反过来改你自己的流程</div>
+          </div>
+          <div data-hf-id="hf-9x0u" class="line s19-l">不是帮你做某条视频，是把整个 skill 系统<b data-hf-id="hf-opkp">串起来</b></div>
+          <div data-hf-id="hf-0wbe" class="punch s19-p"><span data-hf-id="hf-l2ez">越用越顺</span></div>
+        </div>
+
+        <!-- S20 安全审查 440.7–462.7 -->
+        <div data-hf-id="hf-86po" class="sec s20" data-layout-allow-overlap="">
+          <div data-hf-id="hf-7kw9" class="tab s20-tab">地基三 · 安全审查</div>
+          <div data-hf-id="hf-qflm" class="tcard glass s20-card">
+            <div data-hf-id="hf-nxle" class="row"><div data-hf-id="hf-y6ac" class="name mono" style="font-size:62px">security audit</div><div data-hf-id="hf-x88t" class="badge">★ 2300+ 星</div></div>
+            <div data-hf-id="hf-dts6" class="desc s20-desc">装第三方 skill 之前，<b data-hf-id="hf-8xy6">先过一遍安检</b></div>
+          </div>
+          <div data-hf-id="hf-3f1z" class="crow">
+            <span data-hf-id="hf-p85o" class="chip glass s20-c1">有的 skill 带漏洞</span><span data-hf-id="hf-z7gi" class="chip glass s20-c2">会诱导 AI 读不该读的文件</span>
+          </div>
+          <div data-hf-id="hf-vmmy" class="punch s20-p"><span data-hf-id="hf-zf8a">这是你的 skill 防火墙</span></div>
+        </div>
+
+        <!-- S21 现成货缺口 462.7–481.1 -->
+        <div data-hf-id="hf-c1xr" class="sec s21" data-layout-allow-overlap="">
+          <div data-hf-id="hf-95nh" class="kick glass mono s21-k">搜了一圈 · 没有像样的现成货</div>
+          <div data-hf-id="hf-mudl" class="mini">
+            <div data-hf-id="hf-4vsn" class="mc glass s21-m1"><div data-hf-id="hf-ucmr" class="mn">①</div><div data-hf-id="hf-q4zp" class="mt">素材版权检查</div></div>
+            <div data-hf-id="hf-w7ws" class="mc glass s21-m2"><div data-hf-id="hf-uqxs" class="mn">②</div><div data-hf-id="hf-izpy" class="mt">评论区运营</div></div>
+            <div data-hf-id="hf-wzkl" class="mc glass s21-m3"><div data-hf-id="hf-tk0p" class="mn">③</div><div data-hf-id="hf-9z4a" class="mt">内容排期</div></div>
+          </div>
+          <div data-hf-id="hf-g828" class="line s21-l">手动也能干，但写成 skill —— AI 按<b data-hf-id="hf-7y5v">你自己的标准</b>把关</div>
+        </div>
+
+        <!-- S22 agent 千人千面 481.1–518.7 -->
+        <div data-hf-id="hf-0266" class="sec s22" data-layout-allow-overlap="">
+          <div data-hf-id="hf-gcwo" class="tab s22-tab">最后 · 整条线封进一个 agent</div>
+          <div data-hf-id="hf-1i0s" class="punch s22-p"><span data-hf-id="hf-saoy">封装之后 —— 千人千面</span></div>
+          <div data-hf-id="hf-ez6c" class="tcard glass s22-card">
+            <div data-hf-id="hf-k5m8" class="desc" style="margin-top:0">装好第一次，它像<b data-hf-id="hf-gvv3">咨询</b>一样跟你聊：</div>
+            <div data-hf-id="hf-gamx" class="crow" style="margin-top:20px">
+              <span data-hf-id="hf-1i32" class="chip glass s22-c1">做什么号</span><span data-hf-id="hf-35ak" class="chip glass s22-c2">涨粉还是变现</span><span data-hf-id="hf-vt7x" class="chip glass s22-c3">受众是谁</span><span data-hf-id="hf-j4yr" class="chip glass s22-c4">主战场是哪个平台</span>
+            </div>
+          </div>
+          <div data-hf-id="hf-65lu" class="line s22-d">再拉你<b data-hf-id="hf-l4mt">最近 30 条真实数据</b>，验证账号方向</div>
+          <div data-hf-id="hf-ws1f" class="line s22-clash">嘴上说的和数据<b data-hf-id="hf-1wbg">打架</b>？—— 你来拍板</div>
+          <div data-hf-id="hf-n1tr" class="line s22-diff gray" style="font-size:40px">同一套 agent，涨粉号和带货号做出来的活，完全不一样</div>
+        </div>
+
+        <!-- S23 CTA 518.7–541 -->
+        <div data-hf-id="hf-jle9" class="sec s23" data-layout-allow-overlap="">
+          <div data-hf-id="hf-56w9" class="sub s23-find">视频里的 skill + 我的 agent，<b data-hf-id="hf-gicu">网上都能找到</b></div>
+          <div data-hf-id="hf-c8o7" class="tcard glass s23-card">
+            <div data-hf-id="hf-8huv" class="desc" style="margin-top:0; text-align:center;">不想一条条找 → <b data-hf-id="hf-eibw">点点关注</b> → 主页公开群 → <b data-hf-id="hf-t5rk">整理好的文档</b></div>
+          </div>
+          <div data-hf-id="hf-7sfa" class="crow"><span data-hf-id="hf-5qeh" class="chip glass s23-open">我的 agent 也会全部开源进去</span></div>
+          <div data-hf-id="hf-9ne9" class="punch s23-p"><span data-hf-id="hf-q3ot">每期拆一个，你能直接抄走的 AI 工作流</span></div>
+          <div data-hf-id="hf-6nne" class="sig s23-sig">我是<b data-hf-id="hf-vb6d">迪迪</b> · 我们下期见</div>
+        </div>
+      </div>
+
+      <audio data-hf-id="hf-42oc" id="vo" data-start="0" data-duration="541" data-track-index="2" src="vo.mp3" data-volume="1"></audio>
+    </div>
+
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const IN = { opacity:0, y:40, duration:.5, ease:"power2.out" };
+      const POP = { opacity:0, scale:.7, duration:.5, ease:"back.out(1.7)" };
+      const CHIP = { opacity:0, y:22, duration:.4, ease:"power2.out" };
+      const OUT = { opacity:0, duration:.5, ease:"power2.in" };
+
+      /* 全局进度条 + 底部常驻行 */
+      tl.from(".prog", { opacity:0, y:-20, duration:.6, ease:"power2.out" }, 16.6);
+      tl.from(".footline", { opacity:0, duration:.6, ease:"power2.out" }, 16.6);
+      const CH = [
+        [".pf1", ".pl1", 18.1, 133.5],
+        [".pf2", ".pl2", 133.5, 224.5],
+        [".pf3", ".pl3", 224.5, 253.2],
+        [".pf4", ".pl4", 253.2, 311.4],
+        [".pf5", ".pl5", 311.4, 381.7],
+        [".pf6", ".pl6", 381.7, 481.1],
+        [".pf7", ".pl7", 481.1, 540.5],
+      ];
+      for (const [fill, lab, a, b] of CH) {
+        tl.to(fill, { scaleX:1, duration:b-a, ease:"none" }, a);
+        tl.to(lab, { opacity:1, duration:.4, ease:"power2.out" }, a);
+        if (b < 540) tl.to(lab, { opacity:.32, duration:.4, ease:"power2.in" }, b);
+      }
+
+      /* S1 0–16.3 */
+      tl.from(".s1-kicker", { opacity:0, y:40, duration:.6, ease:"power2.out" }, 1.2);
+      tl.from(".s1-hero", { opacity:0, y:60, duration:.7, ease:"power3.out" }, 3.2);
+      tl.from(".s1-sub", { opacity:0, y:40, duration:.5, ease:"power2.out" }, 4.1);
+      tl.from(".s1-punch", POP, 5.9);
+      tl.from(".s1-final", IN, 13.0);
+      tl.from(".s1-underline", { scaleX:0, transformOrigin:"left center", duration:.5, ease:"power3.out" }, 13.6);
+      tl.to(".s1", OUT, 16.3);
+
+      /* S2 选题三问 18.1–41.5 */
+      tl.from(".s2-tab", IN, 18.1);
+      tl.from(".s2-q", { opacity:0, y:40, duration:.5, ease:"expo.out" }, 23.5);
+      tl.from(".s2-c1", { opacity:0, y:36, duration:.5, ease:"power3.out" }, 25.4);
+      tl.from(".s2-c2", { opacity:0, y:36, duration:.5, ease:"power3.out" }, 27.0);
+      tl.from(".s2-c3", { opacity:0, y:36, duration:.5, ease:"power3.out" }, 28.9);
+      tl.from(".s2-clash", POP, 33.6);
+      tl.to(".s2", OUT, 41.5);
+
+      /* S3 gpt-researcher 42.9–60.4 */
+      tl.from(".s3-kicker", { opacity:0, y:30, duration:.5, ease:"power2.out" }, 42.9);
+      tl.from(".s3-card", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 43.0);
+      tl.from(".s3-badge", POP, 43.2);
+      tl.from(".s3-shot", { opacity:0, y:60, duration:.7, ease:"power3.out" }, 43.4);
+      tl.from(".s3-desc", { opacity:0, y:30, duration:.5, ease:"power2.out" }, 48.0);
+      tl.from(".c1", CHIP, 50.5);
+      tl.from(".c2", CHIP, 52.5);
+      tl.from(".c3", CHIP, 56.4);
+      tl.from(".c4", CHIP, 58.5);
+      tl.to(".s3", OUT, 60.4);
+
+      /* S3b 举例 61.3–79.0 */
+      tl.from(".s3b-k", IN, 61.4);
+      tl.from(".s3b-old", IN, 64.7);
+      tl.from(".s3b-new", IN, 68.0);
+      tl.from(".s3b-c1", CHIP, 72.5);
+      tl.from(".s3b-c2", CHIP, 73.7);
+      tl.from(".s3b-c3", CHIP, 75.3);
+      tl.from(".s3b-p", POP, 76.6);
+      tl.to(".s3b", OUT, 78.8);
+
+      /* S4 last30days 79.4–107.0 */
+      tl.from(".s4-k", IN, 79.5);
+      tl.from(".s4-card", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 80.3);
+      tl.from(".s4-badge", POP, 82.5);
+      tl.from(".s4-desc", IN, 86.5);
+      tl.from(".s4-use", IN, 93.8);
+      tl.from(".s4-c1", CHIP, 97.1);
+      tl.from(".s4-c2", CHIP, 98.6);
+      tl.from(".s4-c3", CHIP, 99.8);
+      tl.from(".s4-l", IN, 103.7);
+      tl.to(".s4", OUT, 106.8);
+
+      /* S5 MediaCrawler 107.4–120.5 */
+      tl.from(".s5-k", IN, 107.5);
+      tl.from(".s5-card", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 109.5);
+      tl.from(".s5-badge", POP, 111.0);
+      tl.from(".s5-desc", IN, 113.6);
+      tl.from(".s5-l", IN, 117.5);
+      tl.to(".s5", OUT, 120.4);
+
+      /* S6 打分 121.0–133.3 */
+      tl.from(".s6-half", IN, 121.1);
+      tl.from(".s6-k", IN, 123.8);
+      tl.from(".s6-card", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 128.0);
+      tl.from(".s6-p", POP, 131.1);
+      tl.to(".s6", OUT, 133.2);
+
+      /* S7 文案 intro 133.8–144.8 */
+      tl.from(".s7-tab", IN, 133.8);
+      tl.from(".s7-cold", IN, 137.5);
+      tl.from(".s7-p", POP, 140.6);
+      tl.from(".s7-l", IN, 142.7);
+      tl.to(".s7", OUT, 144.7);
+
+      /* S8 套路库 145.3–167.2 */
+      tl.from(".s8-k", IN, 145.3);
+      tl.from(".s8-card", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 146.2);
+      tl.from(".s8-desc", IN, 148.6);
+      tl.from(".s8-m1", { opacity:0, y:36, duration:.5, ease:"power3.out" }, 153.9);
+      tl.from(".s8-m2", { opacity:0, y:36, duration:.5, ease:"power3.out" }, 155.6);
+      tl.from(".s8-m3", { opacity:0, y:36, duration:.5, ease:"power3.out" }, 157.6);
+      tl.from(".s8-l", IN, 163.2);
+      tl.to(".s8", OUT, 167.1);
+
+      /* S9 人味 167.8–199.3 */
+      tl.from(".s9-k", IN, 167.8);
+      tl.from(".s9-card", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 169.8);
+      tl.from(".s9-badge", POP, 172.5);
+      tl.from(".s9-desc", IN, 179.7);
+      tl.from(".s9-rules", IN, 185.2);
+      tl.from(".s9-r1", CHIP, 188.4);
+      tl.from(".s9-r2", CHIP, 190.2);
+      tl.from(".s9-r3", CHIP, 192.5);
+      tl.from(".s9-p", POP, 195.7);
+      tl.to(".s9", OUT, 199.2);
+
+      /* S10 预审 199.8–224.2 */
+      tl.from(".s10-k", IN, 199.8);
+      tl.from(".s10-card", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 200.4);
+      tl.from(".s10-desc", IN, 201.3);
+      tl.from(".s10-c1", CHIP, 206.3);
+      tl.from(".s10-c2", CHIP, 208.8);
+      tl.from(".s10-c3", CHIP, 210.6);
+      tl.from(".s10-p", POP, 217.1);
+      tl.from(".s10-l", IN, 222.6);
+      tl.to(".s10", OUT, 224.1);
+
+      /* S11 Whisper 224.8–252.9 */
+      tl.from(".s11-tab", IN, 224.8);
+      tl.from(".s11-card", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 227.5);
+      tl.from(".s11-badge", POP, 230.5);
+      tl.from(".s11-desc", IN, 232.2);
+      tl.from(".s11-c1", CHIP, 234.5);
+      tl.from(".s11-c2", CHIP, 238.6);
+      tl.from(".s11-c3", CHIP, 240.5);
+      tl.from(".s11-c4", CHIP, 244.0);
+      tl.from(".s11-tts", IN, 248.1);
+      tl.to(".s11", OUT, 252.8);
+
+      /* S12 成片A 253.5–278.7 */
+      tl.from(".s12-tab", IN, 253.5);
+      tl.from(".s12-old", IN, 257.4);
+      tl.from(".s12-h", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 260.1);
+      tl.from(".s12-r", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 264.5);
+      tl.from(".s12-q", { opacity:0, y:50, duration:.7, ease:"power3.out" }, 268.9);
+      tl.from(".s12-l", IN, 273.1);
+      tl.to(".s12", OUT, 278.6);
+
+      /* S13 成片B 279.2–311.1 */
+      tl.from(".s13-k", IN, 279.2);
+      tl.from(".s13-c1", CHIP, 280.7);
+      tl.from(".s13-c2", CHIP, 282.0);
+      tl.from(".s13-c3", CHIP, 283.1);
+      tl.from(".s13-c4", CHIP, 284.1);
+      tl.from(".s13-old2", { opacity:0, y:40, duration:.5, ease:"power3.out" }, 288.5);
+      tl.from(".s13-new2", { opacity:0, y:40, duration:.5, ease:"power3.out" }, 291.5);
+      tl.from(".s13-week", IN, 299.3);
+      tl.from(".s13-mold", IN, 304.2);
+      tl.to(".s13", OUT, 311.0);
+
+      /* S14 发布 311.7–337.0 */
+      tl.from(".s14-tab", IN, 311.7);
+      tl.from(".s14-loop", IN, 314.0);
+      tl.from(".s14-card", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 325.7);
+      tl.from(".s14-c1", CHIP, 329.1);
+      tl.from(".s14-c2", CHIP, 331.5);
+      tl.from(".s14-l", IN, 335.0);
+      tl.to(".s14", OUT, 337.0);
+
+      /* S15 复盘 338.7–371.6 */
+      tl.from(".s15-k", IN, 338.7);
+      tl.from(".s15-a", { opacity:0, y:40, duration:.5, ease:"power3.out" }, 341.2);
+      tl.from(".s15-b", { opacity:0, y:40, duration:.5, ease:"power3.out" }, 349.0);
+      tl.from(".s15-guo", IN, 354.5);
+      tl.from(".s15-feed", { opacity:0, y:40, duration:.5, ease:"power3.out" }, 359.5);
+      tl.from(".s15-p", POP, 368.7);
+      tl.to(".s15", OUT, 371.5);
+
+      /* S16 总结 374.6–381.4 */
+      tl.from(".s16-q", IN, 373.0);
+      tl.from(".s16-chain .cnode", { opacity:0, y:26, duration:.35, ease:"power2.out", stagger:.12 }, 375.6);
+      tl.from(".s16-chain .carr", { opacity:0, duration:.3, stagger:.12 }, 375.8);
+      tl.from(".s16-chain .cloop", POP, 377.6);
+      tl.from(".s16-p", POP, 379.1);
+      tl.to(".s16", OUT, 381.3);
+
+      /* S17 地基 intro 383.9–392.2 */
+      tl.from(".s17-k", IN, 383.9);
+      tl.from(".s17-l", IN, 386.5);
+      tl.from(".s17-big", POP, 390.3);
+      tl.to(".s17", OUT, 392.1);
+
+      /* S18 蒸馏 392.8–424.0 */
+      tl.from(".s18-tab", IN, 392.8);
+      tl.from(".s18-nw", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 396.5);
+      tl.from(".s18-bd", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 403.5);
+      tl.from(".s18-c1", CHIP, 407.9);
+      tl.from(".s18-c2", CHIP, 409.2);
+      tl.from(".s18-c3", CHIP, 410.3);
+      tl.from(".s18-c4", CHIP, 411.7);
+      tl.from(".s18-l", IN, 412.9);
+      tl.from(".s18-p", POP, 422.1);
+      tl.to(".s18", OUT, 423.9);
+
+      /* S19 自升级 424.6–440.5 */
+      tl.from(".s19-tab", IN, 424.6);
+      tl.from(".s19-card", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 426.4);
+      tl.from(".s19-desc", IN, 430.7);
+      tl.from(".s19-l", IN, 434.8);
+      tl.from(".s19-p", { opacity:0, scale:.7, duration:.35, ease:"back.out(1.7)" }, 438.9);
+      tl.to(".s19", OUT, 440.4);
+
+      /* S20 安全审查 441.0–462.4 */
+      tl.from(".s20-tab", IN, 441.0);
+      tl.from(".s20-card", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 444.5);
+      tl.from(".s20-desc", IN, 452.4);
+      tl.from(".s20-c1", CHIP, 456.1);
+      tl.from(".s20-c2", CHIP, 459.0);
+      tl.from(".s20-p", { opacity:0, scale:.7, duration:.35, ease:"back.out(1.7)" }, 461.2);
+      tl.to(".s20", OUT, 462.4);
+
+      /* S21 缺口 463.5–480.8 */
+      tl.from(".s21-k", IN, 463.5);
+      tl.from(".s21-m1", { opacity:0, y:36, duration:.5, ease:"power3.out" }, 468.5);
+      tl.from(".s21-m2", { opacity:0, y:36, duration:.5, ease:"power3.out" }, 470.5);
+      tl.from(".s21-m3", { opacity:0, y:36, duration:.5, ease:"power3.out" }, 472.1);
+      tl.from(".s21-l", IN, 475.5);
+      tl.to(".s21", OUT, 480.7);
+
+      /* S22 agent 481.4–518.4 */
+      tl.from(".s22-tab", IN, 481.4);
+      tl.from(".s22-p", POP, 490.6);
+      tl.from(".s22-card", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 494.3);
+      tl.from(".s22-c1", CHIP, 496.2);
+      tl.from(".s22-c2", CHIP, 497.4);
+      tl.from(".s22-c3", CHIP, 498.9);
+      tl.from(".s22-c4", CHIP, 500.2);
+      tl.from(".s22-d", IN, 503.7);
+      tl.from(".s22-clash", IN, 508.9);
+      tl.from(".s22-diff", IN, 513.5);
+      tl.to(".s22", OUT, 518.3);
+
+      /* S23 CTA 519.5–541 */
+      tl.from(".s23-find", IN, 519.5);
+      tl.from(".s23-card", { opacity:0, y:44, duration:.6, ease:"power3.out" }, 526.4);
+      tl.from(".s23-open", CHIP, 531.7);
+      tl.from(".s23-p", POP, 535.5);
+      tl.from(".s23-sig", IN, 538.4);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>
