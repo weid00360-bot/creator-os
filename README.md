@@ -113,9 +113,9 @@
 
 ### `/视频生产` — 视频生产管线 · Video Production Pipeline
 
-口播录完 → Whisper 转写出词级时间戳 → 逐帧编排（字幕卡点 / 高亮 / B-roll 切点全部模版化）→ Remotion 渲染成片。每条做完沉淀一个新模版。**整条管线模版化，下一条从模版出发，不从零开始。**
+口播录完 → Whisper 转写出词级时间戳定位 → HyperFrames（HTML+GSAP）做图形浮层（章节页眉/讲解卡/字幕高亮/B-roll 切点，全部模版化）→ 渲染成 PNG 序列 → 编码成 HEVC alpha 透明层 → 剪映专业版叠到锁定底片出片。每条做完沉淀一个新模版。**整条管线模版化，下一条从模版出发，不从零开始。**（旧 Remotion 口播管线已废弃）
 
-*Recording → Whisper transcript with word-level timestamps → frame-level edit plan (caption timing / highlights / B-roll cuts all templated) → Remotion render. Every video adds a new template to the library. The whole pipeline is templated — next video starts from a template, never from zero.*
+*Recording → Whisper word-level timestamps → HyperFrames (HTML+GSAP) graphic overlays (chapter headers / caption highlights / B-roll cuts, all templated) → render to PNG sequence → encode as HEVC-alpha transparent layer → composite over the locked base cut in CapCut Pro. Every video adds a new template. The whole pipeline is templated — next video starts from a template, never from zero. (The old Remotion pipeline is retired.)*
 
 ---
 
@@ -223,10 +223,10 @@ creator-os/
 ├── scripts/              ← Python 自动化脚本（取数 / 热榜 / 对标监控）
 ├── 爆款知识库/
 │   ├── 套路库.md         ← ★ 核心知识库（每日更新）
-│   └── 拆解卡片/         ← 29 张爆款拆解原始卡
+│   └── 拆解卡片/         ← 35 张爆款拆解原始卡
 ├── 参考/                 ← 平台官方规则文档（算法 / 审核红线 / 优质内容指南）
 ├── 文案/                 ← 已发布口播定稿存档
-├── 视频生产/             ← Remotion 剪辑管线 + 模版库
+├── 视频生产/             ← HyperFrames + 剪映专业版剪辑管线 + 模版库
 ├── 账号北极星.md         ← 系统宪法（填你自己的）
 ├── 工作流SOP.md          ← 完整运营 SOP
 └── CLAUDE.md             ← Agent 行为规范

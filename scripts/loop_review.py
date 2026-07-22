@@ -16,15 +16,17 @@ import argparse, json, sys, time, re
 from pathlib import Path
 from datetime import datetime
 
-# 复用 douyin-analytics 的取数函数
+# 取数函数：优先用本仓 vendored 副本（解耦跨仓依赖），缺失才回退到 变美agent 上游
+VENDOR = Path(__file__).resolve().parent / "vendor"
 DA = Path.home() / "变美agent" / "douyin-analytics" / "scripts"
-sys.path.insert(0, str(DA))
+sys.path.insert(0, str(DA))        # 上游兜底
+sys.path.insert(0, str(VENDOR))    # 本仓副本优先（插在最前，赢过上游）
 try:
     from fetch_douyin import (make_session, get_user_info, get_creator_item_ids,
                               get_metrics_batch, get_item_compare,
                               get_retention_curves, get_play_source)
 except Exception as e:
-    sys.exit(f"❌ 无法导入 fetch_douyin（检查路径 {DA}）：{e}")
+    sys.exit(f"❌ 无法导入 fetch_douyin（找过 {VENDOR} 和 {DA}）：{e}")
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "复盘"

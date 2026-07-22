@@ -24,7 +24,7 @@
 2. 剪辑规划:出《剪辑方案》(涂层/截屏/配图/留白分段标注) → 迪迪批注确认
 3. 关键帧图样 → 迪迪确认设计/措辞/安全区
 4. 10-30秒成片小样走完整导出链路 → 迪迪真实环境亲验。不过关不跑全片
-5. 正片(双worker+24fps,约50分钟+编码) → 交付前抽3帧自验
+5. 正片(双worker+浮层30fps,约65分钟+编码;浮层锁30fps不回退24fps=EP3混帧卡顿源;HEVC alpha导出必写-b:v 20M) → 交付前抽3帧自验
 6. 增量修改:只重渲改动段+重编码,永不整片重渲
 7. 收口:更新工作流文档与记忆;没走完迪迪真实链路的不写"已验证";**定稿后强制清缓存**(帧序列/work-*临时目录/样本小样/废弃中间版/crv-out副本;留源文件+底片+成品+图样;删前清单过目,不用宽通配)
 
@@ -73,20 +73,15 @@ SC-01：暗场HUD背景 + 扣像人物（右侧）+ 屏幕框录屏 + 字幕
 ## 目录结构
 ```
 视频生产/
+├── hyperframes/         ← ★现役图形浮层引擎★ HTML+GSAP → PNG 序列 → HEVC alpha 叠剪映
+│   ├── 透明涂层工作流.md ← ★权威流程文档★
+│   └── EPx_xx/          ← 每集一工程(index.html)，如 EP3_7层
 ├── scripts/
-│   ├── transcribe.py    ← openai-whisper → words.json
-│   ├── build_timeline.py ← jieba分词 → timeline.json
-│   ├── render.mjs       ← 渲染导出
-│   └── studio.mjs       ← 启动预览（copy timeline→_active.json）
-├── remotion/src/
-│   ├── TalkingHead.jsx  ← 主合成（OffthreadVideo+BrollLayer+Captions）
-│   ├── Root.jsx         ← 读 _active.json
-│   └── components/
-│       ├── Captions.jsx ← 字幕（spring动效+霓虹高亮+emoji标签）
-│       └── BrollCut.jsx ← broll插播（null→"待补图"占位）
-├── projects/
-│   ├── 练手01/          ← 竖版，仅流程测试
-│   └── agent五要素/     ← 当前项目（进行中）
+│   ├── transcribe.py    ← openai-whisper → words.json（现役，字幕定稿用）
+│   ├── make_cover.py    ← 封面生成（现役）
+│   └── render_slides.mjs ← 打字机 PPT 幻灯片渲染(现役独立工具，驱动 remotion Typewriter)
+├── remotion/            ← ⚠️ 仅保留打字机 PPT 渲染器(Typewriter+DemoXuanti)；口播 TalkingHead 管线已删
+├── projects/            ← 各集素材/字幕工程
 └── 模板库/
     ├── README.md
     ├── 编排方案模板.md
@@ -127,8 +122,8 @@ SC-01：暗场HUD背景 + 扣像人物（右侧）+ 屏幕框录屏 + 字幕
 - 📊 掉粉/完播数据截图
 
 ## 已踩坑（避免重复）
-1. Remotion资源必须用**硬链接**（`ln`），symlink会报404
-2. `remotion still` 不跑 calculateMetadata → 用 `remotion render --frames=a-b`
+1. 【已废弃·勿用】旧 Remotion 引擎的硬链接/`remotion still` 坑，随 Remotion 停用
+2. HEVC alpha 透明层导出**必写 `-b:v 20M`**：漏写默认~1Mbps，全屏转场码率饿死卡顿（EP3教训，详见 `hyperframes/透明涂层工作流.md`）
 3. PIL中文字体：PingFang.ttc不行 → 用 `Hiragino Sans GB.ttc`（idx1=粗）
 4. PIL渲染图用户看不到内联图 → 全部存 `~/Desktop/迪迪视频预览/` 给路径
 5. 预览文件统一放 `~/Desktop/迪迪视频预览/` 子文件夹，别散落桌面

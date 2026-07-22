@@ -32,17 +32,19 @@
 ```
 新媒体agent/
 ├── 爆款知识库/
-│   ├── 拆解卡片/        ← 33张（#001-033，含🅱职场对标#030-033）
+│   ├── 拆解卡片/        ← 35张（#001-035）
 │   └── 套路库.md        ← ★核心弹药★ 选题公式/钩子/评分卡
 ├── 文案/                ← 只存定稿
 ├── 选题清单/
 ├── 参考/                ← 抖音官方规则（优先级最高）
 ├── 工作流SOP.md
 └── scripts/
-    ├── douyin_ripper.py ← 抓对标视频数据+逐字稿
-    ├── loop_review.py   ← 复盘取数
-    ├── monitor.py       ← 对标监控
-    └── douyin_hot.py    ← 抖音热榜
+    ├── douyin_ripper.py  ← 抓对标视频数据+逐字稿
+    ├── douyin_hot.py     ← 抖音热榜
+    ├── firsthand.py      ← 一手源(GitHub/HN)选题前置
+    ├── hot_aggregator.py ← 多平台AI热点聚合(HN/arXiv/GitHub)
+    ├── loop_review.py    ← 复盘取数
+    └── monitor.py        ← 对标半自动监控
 ```
 
 ## 深耕对标
@@ -59,3 +61,4 @@
 - 抖音 cookie：`~/.douyin_cookie`（失效用 `变美agent/douyin-analytics/scripts/update_cookie.sh` 刷）
 - whisper：openai-whisper + ffmpeg 本机可用；numpy 必须 <2（已锁1.26.4）
 - 抖音反爬：单条视频免签名可抓；列表/榜单被a_bogus挡死 → 对标监控走半自动（贴链接）
+- 复盘取数：`loop_review.py` 用 **本仓 vendored 副本** `scripts/vendor/fetch_douyin.py`（已解耦，变美agent 搬走也不断）；上游更新后按该文件头注的 re-sync 命令手动同步。cookie 仍复用 `~/.douyin_cookie`。
