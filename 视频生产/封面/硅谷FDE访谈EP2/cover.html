@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600;700;900&family=Noto+Sans+SC:wght@200;300;400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --paper:#fafaf8; --ink:#0a0a0a; --grey-1:#f0f0ee; --grey-2:#d4d4d2; --grey-3:#737373;
+    --accent:#002FA7; --accent-on:#fff;
+    --sans:"Inter","Helvetica Neue","Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
+    --zh:"Noto Sans SC",-apple-system,"PingFang SC","Inter",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,"SF Mono",monospace;
+  }
+  body { font-family:var(--zh); }
+
+  .cover { position:relative; width:1080px; height:1440px; overflow:hidden; background:var(--paper); color:var(--ink); }
+  .dot { position:absolute; inset:0; opacity:.07; z-index:0;
+    background-image:radial-gradient(var(--ink) 1.5px, transparent 1.5px); background-size:26px 26px; }
+  .wrap { position:relative; z-index:2; height:100%; padding:88px 84px; display:flex; flex-direction:column; }
+
+  .chrome { display:flex; justify-content:space-between; align-items:center;
+    padding-bottom:26px; border-bottom:1px solid var(--grey-2); }
+  .chrome .cat { font-family:var(--mono); font-weight:600; font-size:26px; letter-spacing:.1em; text-transform:uppercase; color:var(--accent); }
+  .chrome .meta { font-family:var(--mono); font-weight:500; font-size:22px; letter-spacing:.12em; text-transform:uppercase; color:var(--grey-3); }
+
+  .kick { font-family:var(--mono); font-weight:600; font-size:30px; letter-spacing:.14em; color:var(--accent); margin-top:56px; }
+  .hero { margin-top:12px; }
+  .hero .l0 { font-family:var(--zh); font-weight:400; font-size:58px; color:var(--ink); letter-spacing:.02em; }
+  .hero .l1 { font-family:var(--zh); font-weight:200; font-size:126px; line-height:1.16; letter-spacing:-.01em; color:var(--ink); margin-top:30px; white-space:nowrap; }
+  .hero .l2 { font-family:var(--zh); font-weight:200; font-size:96px; line-height:1.32; letter-spacing:-.01em; color:var(--ink); margin-top:14px; white-space:nowrap; }
+  .hlbox { background:var(--accent); color:var(--accent-on); font-weight:500; padding:.04em .22em; margin-left:.1em; box-decoration-break:clone; -webkit-box-decoration-break:clone; }
+  .hr { height:6px; width:150px; background:var(--accent); margin-top:34px; }
+
+  /* 争议清单（瑞士:直角、发丝边、无阴影）*/
+  .ev { width:640px; margin-top:56px; background:var(--paper); border:1px solid var(--grey-2); }
+  .ev .cap { font-family:var(--mono); font-weight:600; font-size:20px; letter-spacing:.1em; text-transform:uppercase; color:var(--grey-3); padding:16px 18px 10px; border-bottom:1px solid var(--grey-2); }
+  .ev .q { display:flex; align-items:baseline; gap:16px; padding:17px 18px; border-bottom:1px solid var(--grey-1); }
+  .ev .q:last-child { border-bottom:none; }
+  .ev .q .no { font-family:var(--mono); font-weight:600; font-size:22px; color:var(--accent); flex:none; }
+  .ev .q .t { font-family:var(--zh); font-weight:500; font-size:31px; color:var(--ink); }
+  .ev .q .t em { font-style:normal; color:var(--accent); font-weight:700; }
+
+  .spacer { flex:1; }
+
+  /* 嘉宾介绍（剪影,不露脸,同EP1）*/
+  .guest { display:flex; gap:30px; align-items:center; padding-top:30px; border-top:1px solid var(--grey-2); }
+  .guest .av { flex:none; width:150px; height:150px; }
+  .guest .av svg { width:100%; height:100%; display:block; }
+  .guest .info .g0 { font-family:var(--mono); font-weight:600; font-size:24px; letter-spacing:.14em; text-transform:uppercase; color:var(--accent); }
+  .guest .info .role { font-family:var(--zh); font-weight:500; font-size:48px; line-height:1.18; color:var(--ink); margin-top:8px; }
+  .guest .info .role b { color:var(--accent); font-weight:700; }
+  .guest .info .name { display:inline-block; margin-top:14px; font-family:var(--sans); font-weight:700; font-size:30px; letter-spacing:.1em; color:var(--accent-on); background:var(--accent); padding:8px 22px; }
+</style>
+</head>
+<body>
+  <div class="cover">
+    <div class="dot"></div>
+    <div class="wrap">
+      <div class="chrome">
+        <span class="cat">对话 · 第二期</span>
+        <span class="meta">迪迪 · build in public</span>
+      </div>
+
+      <div class="kick">EP2 · 深挖 · FOLLOW-UP</div>
+      <div class="hero">
+        <div class="l0">全网吵疯的问题,我又追问了一遍</div>
+        <div class="l1"><span class="hlbox">年薪百万</span> 的</div>
+        <div class="l2">AI 岗位 · <span class="hlbox">FDE</span></div>
+        <div class="hr"></div>
+      </div>
+
+      <div class="ev">
+        <div class="cap">💬 评论区吵疯的 · 本期正面回应</div>
+        <div class="q"><span class="no">01</span><span class="t">在客户现场写代码,不就是<em>外包</em>吗?</span></div>
+        <div class="q"><span class="no">02</span><span class="t">只赚<em>一个客户</em>的钱,怎么算生意?</span></div>
+        <div class="q"><span class="no">03</span><span class="t">想入行,到底<em>该学什么</em>?</span></div>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="guest">
+        <div class="av">
+          <svg viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18,150 C18,104 40,84 75,84 C110,84 132,104 132,150 Z" fill="#002FA7"/>
+            <circle cx="75" cy="50" r="34" fill="#002FA7"/>
+            <path d="M75,16 A34,34 0 0,0 50,72 A34,34 0 0,1 75,16 Z" fill="#2E58C4" opacity="0.55"/>
+            <path d="M75,84 C55,84 40,96 33,120 C48,100 62,94 75,94 Z" fill="#2E58C4" opacity="0.5"/>
+          </svg>
+        </div>
+        <div class="info">
+          <div class="g0">本期嘉宾 · GUEST</div>
+          <div class="role">现美国超级大厂 <b>AI 模型工程师</b></div>
+          <div class="name">WEI</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

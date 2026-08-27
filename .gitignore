@@ -43,3 +43,8 @@ __pycache__/
 # ───── 保留开源（方法论+代码=参赛作品本体）─────
 # scripts/ skills/ 套路库.md 工作流SOP.md 账号北极星.md 参考/ 爆款知识库/拆解卡片/
 # CLAUDE.md（含"粉丝约542"等轻量账号数据；build-in-public 可留，介意可手动脱敏）
+
+# ───── 追加(2026-07-22):技术产物 ─────
+*.mp3
+**/.waveform-cache/
+视频生产/.claude/worktrees/

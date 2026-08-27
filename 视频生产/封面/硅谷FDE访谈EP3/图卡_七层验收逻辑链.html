@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=IBM+Plex+Mono:wght@600&display=swap">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --sky:#8ED4F7; --grass:#7CC24E; --grass2:#6DB343; --road:#575D6B;
+    --ink:#1A1A2E; --blue:#1256D8; --yellow:#FFD028; --red:#E8402A; --white:#fff;
+    --zh:"Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
+    --mono:"IBM Plex Mono",monospace;
+  }
+  body { font-family:var(--zh); }
+  .card { width:1920px; height:1080px; position:relative; overflow:hidden;
+    background:linear-gradient(180deg, var(--sky) 0%, var(--sky) 16%, #B8E39B 22%, var(--grass) 30%, var(--grass2) 100%); }
+
+  /* 云 */
+  .cloud { position:absolute; background:#fff; border-radius:60px; opacity:.9; }
+  .cloud::before, .cloud::after { content:""; position:absolute; background:#fff; border-radius:50%; }
+  .c1 { width:150px; height:44px; top:52px; left:150px; }
+  .c1::before { width:60px; height:60px; top:-26px; left:24px; }
+  .c1::after { width:44px; height:44px; top:-18px; left:78px; }
+  .c2 { width:120px; height:38px; top:80px; right:210px; }
+  .c2::before { width:50px; height:50px; top:-22px; left:20px; }
+  .c2::after { width:36px; height:36px; top:-14px; left:64px; }
+
+  /* 草地纹理 */
+  .turf { position:absolute; inset:0; opacity:.10;
+    background-image:radial-gradient(#2E5E1A 2px, transparent 2px); background-size:34px 34px; }
+
+  /* 标题 */
+  .hero { position:absolute; top:34px; left:0; right:0; text-align:center; z-index:6; }
+  .hero .t1 { display:inline-block; font-weight:900; font-size:56px; color:var(--ink);
+    background:var(--yellow); border:6px solid var(--ink); border-radius:22px; padding:6px 38px;
+    box-shadow:0 8px 0 rgba(0,0,0,.25); }
+  .hero .t1 .hl { color:var(--red); }
+  .hero .t2 { margin-top:12px; font-size:22px; font-weight:700; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.35); }
+
+  /* 赛道 */
+  svg.track { position:absolute; inset:0; z-index:1; }
+
+  /* 关卡牌 */
+  .lv { position:absolute; z-index:5; width:246px; background:#fff; border:6px solid var(--blue); border-radius:20px;
+    padding:12px 14px 12px; text-align:center; box-shadow:0 8px 0 rgba(0,0,0,.22); transform:translate(-50%,-50%); }
+  .lv .chip { position:absolute; top:-22px; left:50%; transform:translateX(-50%);
+    font-family:var(--mono); font-weight:600; font-size:19px; color:var(--ink);
+    background:var(--yellow); border:4px solid var(--ink); border-radius:12px; padding:1px 12px; white-space:nowrap; }
+  .lv .e { font-size:40px; line-height:1.15; margin-top:6px; }
+  .lv .name { font-weight:900; font-size:30px; color:var(--ink); line-height:1.2; display:block; }
+  .lv .duty { font-weight:900; font-size:22px; color:var(--blue); display:block; margin-top:2px; }
+  .lv .out { display:inline-block; margin-top:6px; font-size:16px; font-weight:700; color:#fff; background:var(--road); border-radius:8px; padding:2px 10px; }
+  .lv.final { border-color:var(--red); }
+  .lv.final .duty { color:var(--red); }
+
+  /* 中央 */
+  .center { position:absolute; left:50%; top:565px; transform:translate(-50%,-50%); text-align:center; z-index:4; }
+  .center .flag { font-size:64px; }
+  .center .goal { margin-top:4px; font-weight:900; font-size:40px; color:#fff; background:var(--ink);
+    border-radius:16px; padding:8px 30px; box-shadow:0 6px 0 rgba(0,0,0,.28); }
+  .center .cta { margin-top:14px; display:inline-block; font-size:22px; font-weight:900; color:var(--ink);
+    background:var(--yellow); border:4px solid var(--ink); border-radius:12px; padding:4px 18px; }
+
+  /* 发布线标签 */
+  .ship { position:absolute; z-index:6; transform:translate(-50%,-50%) rotate(-32deg);
+    font-weight:900; font-size:20px; color:#fff; background:var(--red); border:4px solid #fff; border-radius:12px;
+    padding:4px 14px; box-shadow:0 5px 0 rgba(0,0,0,.25); white-space:nowrap; }
+
+  .foot { position:absolute; bottom:20px; left:40px; right:40px; display:flex; justify-content:space-between; z-index:6;
+    font-family:var(--mono); font-weight:600; font-size:18px; color:#fff; text-shadow:0 2px 0 rgba(0,0,0,.35); letter-spacing:.06em; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="turf"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div>
+
+  <div class="hero">
+    <div class="t1">你的agent和<span class="hl">企业级</span>差别有多大?</div>
+  </div>
+
+  <svg class="track" viewBox="0 0 1920 1080">
+    <!-- 路缘:白底+红虚线交替 -->
+    <ellipse cx="960" cy="600" rx="770" ry="330" fill="none" stroke="#fff" stroke-width="118"/>
+    <ellipse cx="960" cy="600" rx="770" ry="330" fill="none" stroke="#E8402A" stroke-width="118" stroke-dasharray="34 34"/>
+    <!-- 沥青 -->
+    <ellipse cx="960" cy="600" rx="770" ry="330" fill="none" stroke="#575D6B" stroke-width="92"/>
+    <!-- 中线 -->
+    <ellipse cx="960" cy="600" rx="770" ry="330" fill="none" stroke="#fff" stroke-width="6" stroke-dasharray="42 34" opacity=".85"/>
+    <!-- 起终点格纹线(底部中央) -->
+    <g transform="translate(960,930)">
+      <rect x="-14" y="-52" width="14" height="14" fill="#fff"/><rect x="0" y="-52" width="14" height="14" fill="#111"/>
+      <rect x="-14" y="-38" width="14" height="14" fill="#111"/><rect x="0" y="-38" width="14" height="14" fill="#fff"/>
+      <rect x="-14" y="-24" width="14" height="14" fill="#fff"/><rect x="0" y="-24" width="14" height="14" fill="#111"/>
+      <rect x="-14" y="-10" width="14" height="14" fill="#111"/><rect x="0" y="-10" width="14" height="14" fill="#fff"/>
+      <rect x="-14" y="4" width="14" height="14" fill="#fff"/><rect x="0" y="4" width="14" height="14" fill="#111"/>
+      <rect x="-14" y="18" width="14" height="14" fill="#111"/><rect x="0" y="18" width="14" height="14" fill="#fff"/>
+      <rect x="-14" y="32" width="14" height="14" fill="#fff"/><rect x="0" y="32" width="14" height="14" fill="#111"/>
+    </g>
+    <!-- 发布线格纹(LV6与LV7之间,右下弧) -->
+    <g transform="translate(1545,860) rotate(-34)">
+      <rect x="-12" y="-46" width="12" height="12" fill="#fff"/><rect x="0" y="-46" width="12" height="12" fill="#E8402A"/>
+      <rect x="-12" y="-34" width="12" height="12" fill="#E8402A"/><rect x="0" y="-34" width="12" height="12" fill="#fff"/>
+      <rect x="-12" y="-22" width="12" height="12" fill="#fff"/><rect x="0" y="-22" width="12" height="12" fill="#E8402A"/>
+      <rect x="-12" y="-10" width="12" height="12" fill="#E8402A"/><rect x="0" y="-10" width="12" height="12" fill="#fff"/>
+      <rect x="-12" y="2" width="12" height="12" fill="#fff"/><rect x="0" y="2" width="12" height="12" fill="#E8402A"/>
+      <rect x="-12" y="14" width="12" height="12" fill="#E8402A"/><rect x="0" y="14" width="12" height="12" fill="#fff"/>
+      <rect x="-12" y="26" width="12" height="12" fill="#fff"/><rect x="0" y="26" width="12" height="12" fill="#E8402A"/>
+    </g>
+  </svg>
+
+  <!-- 七关:从底部起点逆时针 -->
+  <div class="lv" style="left:430px; top:875px;">
+    <div class="chip">LV.1</div><div class="e">🔍</div>
+    <div class="name">静态测验</div><div class="duty">查代码雷</div>
+    <div class="out">产出:问题分级清单</div>
+  </div>
+
+  <div class="lv" style="left:195px; top:565px;">
+    <div class="chip">LV.2</div><div class="e">📋</div>
+    <div class="name">格式测验</div><div class="duty">查产出格式</div>
+    <div class="out">产出:校验器·违约报错</div>
+  </div>
+
+  <div class="lv" style="left:475px; top:300px;">
+    <div class="chip">LV.3</div><div class="e">💥</div>
+    <div class="name">意外测验</div><div class="duty">查异常输入</div>
+    <div class="out">产出:预期×实际对照表</div>
+  </div>
+
+  <div class="lv" style="left:960px; top:290px;">
+    <div class="chip">LV.4</div><div class="e">🤖</div>
+    <div class="name">压力测验</div><div class="duty">查海量覆盖</div>
+    <div class="out">产出:失败率汇总表</div>
+  </div>
+
+  <div class="lv" style="left:1445px; top:300px;">
+    <div class="chip">LV.5</div><div class="e">📝</div>
+    <div class="name">退步测验</div><div class="duty">查改坏没有</div>
+    <div class="out">产出:逐题对分表</div>
+  </div>
+
+  <div class="lv" style="left:1725px; top:565px;">
+    <div class="chip">LV.6</div><div class="e">⚖️</div>
+    <div class="name">审查测验</div><div class="duty">查安全暗雷</div>
+    <div class="out">产出:评审报告</div>
+  </div>
+
+  <div class="ship" style="left:1420px; top:770px;">🚀 发布线 · 过线后系统自动跑</div>
+
+  <div class="lv final" style="left:1240px; top:930px;">
+    <div class="chip">LV.7</div><div class="e">📡</div>
+    <div class="name">上线监测</div><div class="duty">查系统生死</div>
+    <div class="out">产出:自动告警+周报</div>
+  </div>
+
+  <div style="position:absolute; left:1035px; top:865px; z-index:6; font-size:74px; transform:scaleX(-1);">🏎️</div>
+
+  <div class="center">
+    <div class="flag">🏁</div>
+    <div class="goal">通关 = 企业敢用</div>
+    <div class="cta">七个提示语模板 → 置顶评论</div>
+  </div>
+
+  <div class="foot">
+    <span>EP3 · 锐评我的AGENT</span>
+    <span>来源:谷歌FDE面试指南</span>
+    <span>迪迪 · BUILD IN PUBLIC</span>
+  </div>
+</div>
+</body>
+</html>

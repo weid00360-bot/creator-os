@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1080, height=1920">
+    <script src="gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Hiragino Sans GB"; src: local("Hiragino Sans GB"); }
+      @font-face { font-family: "PingFang SC"; src: local("PingFang SC"); }
+      @font-face { font-family: "Menlo"; src: local("Menlo"); }
+      * { margin:0; padding:0; box-sizing:border-box; }
+      html, body { width:1080px; height:1920px; overflow:hidden; }
+      body { font-family:"Hiragino Sans GB","PingFang SC",sans-serif; background:#000; }
+      .mono { font-family:"Menlo","SF Mono",monospace; }
+
+      /* ===== 迪迪双色系（替换柱子哥金黄）===== */
+      :root { --ikb:#0B3D91; --red:#D62C2C; --ink:#0a0a0a; --paper:#fff; }
+
+      #root { position:relative; width:1080px; height:1920px; }
+      #base { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+      /* 压暗层：给浮层留对比，但人始终可见 */
+      .scrim { position:absolute; inset:0; z-index:1; pointer-events:none;
+        background:linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 22%, rgba(0,0,0,0) 62%, rgba(0,0,0,.42) 100%); }
+
+      /* ---------- 1. 章节页眉（左上，贴安全区）---------- */
+      .chapter { position:absolute; top:96px; left:64px; z-index:5; display:flex; gap:22px; align-items:flex-start; }
+      .chapter .bar { width:10px; height:104px; background:var(--ikb); border-radius:5px; flex:none; margin-top:4px; }
+      .chapter .txt .en { font-size:44px; font-weight:800; letter-spacing:.14em; color:#fff; line-height:1.06;
+        text-shadow:0 2px 12px rgba(0,0,0,.6); }
+      .chapter .txt .en b { color:#FFD35A; }
+      .chapter .txt .zh { font-size:34px; font-weight:700; color:rgba(255,255,255,.82); margin-top:10px;
+        text-shadow:0 2px 10px rgba(0,0,0,.6); }
+
+      /* ---------- 2. 浮层信息卡（通用底）---------- */
+      .card { position:absolute; z-index:6; color:#fff;
+        background:rgba(10,12,20,.62); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+        border:1.5px solid rgba(255,255,255,.14); border-left:8px solid var(--ikb);
+        border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.4); padding:44px 48px; opacity:0; }
+      .card .kk { font-size:24px; font-weight:800; letter-spacing:.16em; color:var(--ikb); }
+      .card .kk b { color:#8FB0FF; }
+
+      /* 卡型C·大字题卡（左上区）*/
+      .cardC { top:360px; left:64px; width:760px; }
+      .cardC .icn { font-size:64px; }
+      .cardC .big { font-size:88px; font-weight:900; line-height:1.12; margin-top:16px; }
+      .cardC .big .b { color:#6FA8FF; }
+      .cardC .big .r { color:#FF6B6B; }
+      .cardC .note { font-size:30px; font-weight:600; color:rgba(255,255,255,.75); margin-top:22px; }
+
+      /* 卡型A·确认清单卡（右侧竖排）*/
+      .cardA { top:900px; right:56px; width:620px; border-left-color:var(--red); }
+      .cardA .hd { font-size:38px; font-weight:900; margin:14px 0 26px; }
+      .cardA .item { display:flex; gap:20px; align-items:flex-start; padding:18px 0; border-top:1px solid rgba(255,255,255,.12); }
+      .cardA .item:first-of-type { border-top:0; }
+      .cardA .item .n { width:52px; height:52px; border-radius:12px; background:var(--red); color:#fff;
+        font-size:30px; font-weight:900; display:flex; align-items:center; justify-content:center; flex:none; }
+      .cardA .item .lbl .t { font-size:38px; font-weight:800; line-height:1.2; }
+      .cardA .item .lbl .s { font-size:26px; font-weight:600; color:rgba(255,255,255,.7); margin-top:6px; }
+
+      /* 卡型B·双栏对比表（下部，避开脸与字幕）*/
+      .cardB { top:1200px; left:50%; transform:translateX(-50%); width:940px; padding:0; background:none; border:0; box-shadow:none; backdrop-filter:none; display:flex; gap:22px; }
+      .cardB .col { flex:1; background:rgba(10,12,20,.66); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+        border:1.5px solid rgba(255,255,255,.14); border-radius:16px; box-shadow:0 24px 60px rgba(0,0,0,.4); padding:34px 32px; }
+      .cardB .col.l { border-top:6px solid rgba(255,255,255,.35); }
+      .cardB .col.r { border-top:6px solid var(--ikb); }
+      .cardB .col .h { font-size:30px; font-weight:900; letter-spacing:.06em; }
+      .cardB .col.l .h { color:rgba(255,255,255,.7); }
+      .cardB .col.r .h { color:#8FB0FF; }
+      .cardB .col .h .zh { display:block; font-size:24px; font-weight:700; color:rgba(255,255,255,.6); margin-top:4px; }
+      .cardB .col .rowb { font-size:34px; font-weight:800; line-height:1.32; margin-top:22px; }
+      .cardB .col.r .rowb b { color:#FFD35A; }
+
+      /* 卡型D·情绪大字卡（上部背景区，避开脸）*/
+      .cardD { top:300px; left:50%; transform:translateX(-50%); width:900px; text-align:center;
+        background:none; border:0; box-shadow:none; backdrop-filter:none; padding:0; }
+      .cardD .strike { font-size:80px; font-weight:900; color:rgba(255,255,255,.82);
+        text-decoration:line-through; text-decoration-color:var(--red); text-decoration-thickness:9px;
+        text-shadow:0 4px 20px rgba(0,0,0,.85); }
+      .cardD .dot { font-size:52px; color:rgba(255,255,255,.6); margin:8px 0; }
+      .cardD .do { font-size:100px; font-weight:900; color:#6FA8FF; text-shadow:0 4px 24px rgba(0,0,0,.85); }
+      .cardD .en { font-size:30px; font-weight:800; letter-spacing:.18em; color:rgba(255,255,255,.72); margin-top:18px; text-shadow:0 2px 10px rgba(0,0,0,.8); }
+
+      /* ---------- 3. 双语字幕（底部常驻）---------- */
+      .caption { position:absolute; left:50%; bottom:150px; transform:translateX(-50%); z-index:7; width:960px; text-align:center; }
+      .cap-line .zh { font-size:52px; font-weight:900; color:#fff; line-height:1.25;
+        text-shadow:0 3px 4px rgba(0,0,0,.9), 0 0 22px rgba(0,0,0,.7); }
+      .cap-line .en { font-size:29px; font-weight:600; color:rgba(255,255,255,.82); margin-top:10px;
+        text-shadow:0 2px 6px rgba(0,0,0,.9); }
+
+      /* 品牌角标 */
+      .brand { position:absolute; top:100px; right:64px; z-index:5; text-align:right;
+        font-size:26px; font-weight:800; color:rgba(255,255,255,.8); text-shadow:0 2px 10px rgba(0,0,0,.6); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="60" data-width="1080" data-height="1920" data-fps="30">
+      <video id="base" class="clip" data-start="0" data-duration="60" data-track-index="0" src="base.mp4" data-volume="1" data-has-audio="true" playsinline></video>
+      <div id="scrim" class="scrim clip" data-start="0" data-duration="60" data-track-index="1"></div>
+
+      <div id="overlays" class="clip" data-start="0" data-duration="60" data-track-index="2" style="position:absolute;inset:0;">
+        <div class="brand" id="brand">迪迪 · 从 0 到 1</div>
+        <div id="chapters"></div>
+        <div id="cards"></div>
+        <div class="caption" id="caption-box"></div>
+      </div>
+    </div>
+
+    <script>
+    /* ============================================================
+       柱子哥浮层模板 · 数据驱动
+       新片复用：换 base.mp4 + 改下面三个数组 + BRAND，编排不用动。
+       铁律：人脸永远露。卡片放上部背景区(cardC/cardD)或下部肩线以下(cardA/cardB)，别压脸。
+       ============================================================ */
+    const BRAND = "迪迪 · 从 0 到 1";
+
+    // 1) 章节页眉：讲到该章的时间点换文案。en 里用 *星号* 包住要高亮的词。
+    const CHAPTERS = [
+      { t: 0.0,  en: "START *HERE*",       zh: "从 0 到 1" },
+      { t: 17.1, en: "STEP 01 · *TOPIC*",  zh: "第一步 · 选题" },
+    ];
+
+    // 2) 浮层卡：variant = A确认清单 / B双栏对比 / C大字题卡 / D情绪大字。tIn~tOut 进出。
+    const CARDS = [
+      { tIn: 2.4,  tOut: 8.8,  variant: "C",
+        payload: { kk:'HOOK · <b>钩子</b>', icn:"🤔",
+          big:'你的第一步，<br><span class="b">是什么？</span>',
+          note:"很多人就卡在这 —— 不是不会做，是流程乱了" } },
+      { tIn: 23.4, tOut: 30.0, variant: "A",
+        payload: { kk:'CHECKLIST · <b>选题三问</b>', hd:"动手前，先答三个问题",
+          items:[ {n:1,t:"有没有人要看？",s:"Is there an audience"},
+                  {n:2,t:"同行做到哪？",s:"How far are peers"},
+                  {n:3,t:"评论区在问啥？",s:"What are comments asking"} ] } },
+      { tIn: 30.4, tOut: 35.2, variant: "D",
+        payload: { strike:"空想 ＝ 赌", do:"靠数据 ＝ 做", en:"GUESS IS GAMBLE · DATA IS WORK" } },
+      { tIn: 40.2, tOut: 58.5, variant: "B",
+        payload: { left:{ h:"普通做法", zh:"the hard way", rows:"一个平台<br>一个平台，<br>自己去翻" },
+                   right:{ h:"有了它", zh:"gpt-researcher", rows:'只说<b>一句话</b><br>agent 帮你<br><b>全网调研</b>' } } },
+    ];
+
+    // 3) 双语字幕：[开始, 结束, 中文, 英文]。时间戳来自 whisper words.json。
+    const CAPS = [
+      [0.0,  4.1,  "如果现在让你，马上做一条视频", "If you had to make a video right now"],
+      [4.1,  5.96, "你脑子里的第一步是什么？", "what's your very first step?"],
+      [5.96, 9.38, "很多人卡住 —— 不是不会做，是流程乱了", "Most freeze up — not skill, a messy process"],
+      [9.38, 17.1, "这一期，帮你把流程捋顺，从 0 到 1", "This episode: the whole pipeline, 0 to 1"],
+      [17.1, 21.28,"我们直接开始，第一步是选题", "Let's dive in — Step 1: topic selection"],
+      [21.28,24.66,"最先要回答的，是这三个问题", "First, answer these three questions"],
+      [24.66,28.18,"有没有人看？同行做到哪？", "Any audience? How far are peers?"],
+      [28.18,30.32,"评论区在追问什么？", "What's the comment section asking?"],
+      [30.32,33.64,"说白了，空想就是在赌", "Frankly, guessing is gambling"],
+      [33.64,35.52,"靠数据，才是在做", "Working from data is the real move"],
+      [35.52,38.66,"这个环节，我主要用两个 skill", "For this step, I mainly use two skills"],
+      [38.66,48.0, "第一个，叫 gpt-researcher", "The first one is gpt-researcher"],
+      [48.0, 54.0, "给 AI 装上深度调研的能力", "It gives AI real deep-research power"],
+      [54.0, 60.0, "派 agent 去几十个信息源交叉验证", "Agents cross-check dozens of sources"],
+    ];
+
+    /* ---------- 渲染引擎（一般不用改）---------- */
+    const DUR = 60;
+    const hl = s => (s||"").replace(/\*([^*]+)\*/g, "<b>$1</b>");
+    document.getElementById("brand").textContent = BRAND;
+
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused:true });
+    const OUT = { opacity:0, duration:.22, ease:"power2.in" };
+
+    // 章节页眉
+    const chWrap = document.getElementById("chapters");
+    CHAPTERS.forEach((c, i) => {
+      const el = document.createElement("div");
+      el.className = "chapter";
+      el.style.opacity = i === 0 ? "1" : "0";
+      el.innerHTML = '<div class="bar"></div><div class="txt"><div class="en">'+hl(c.en)+'</div><div class="zh">'+c.zh+'</div></div>';
+      chWrap.appendChild(el);
+      if (i > 0) {
+        const prev = chWrap.children[i-1];
+        tl.to(prev, { opacity:0, y:-16, duration:.3, ease:"power2.in" }, c.t - .2);
+        tl.fromTo(el, { opacity:0, y:16 }, { opacity:1, y:0, duration:.32, ease:"power2.out" }, c.t);
+      }
+    });
+
+    // 浮层卡
+    const cardsWrap = document.getElementById("cards");
+    const buildCard = (v, p) => {
+      if (v === "C") return '<div class="kk mono">'+p.kk+'</div><div class="icn">'+p.icn+'</div><div class="big">'+p.big+'</div><div class="note">'+p.note+'</div>';
+      if (v === "A") return '<div class="kk mono">'+p.kk+'</div><div class="hd">'+p.hd+'</div>'+p.items.map(it=>'<div class="item"><div class="n">'+it.n+'</div><div class="lbl"><div class="t">'+it.t+'</div><div class="s">'+it.s+'</div></div></div>').join("");
+      if (v === "D") return '<div class="strike">'+p.strike+'</div><div class="dot">·</div><div class="do">'+p.do+'</div><div class="en mono">'+p.en+'</div>';
+      if (v === "B") return '<div class="col l"><div class="h">'+p.left.h+'<span class="zh">'+p.left.zh+'</span></div><div class="rowb">'+p.left.rows+'</div></div><div class="col r"><div class="h">'+p.right.h+'<span class="zh">'+p.right.zh+'</span></div><div class="rowb">'+p.right.rows+'</div></div>';
+      return "";
+    };
+    CARDS.forEach(c => {
+      const el = document.createElement("div");
+      el.className = "card card" + c.variant;
+      el.innerHTML = buildCard(c.variant, c.payload);
+      cardsWrap.appendChild(el);
+      if (c.variant === "D")      tl.fromTo(el, { opacity:0, scale:.86 }, { opacity:1, scale:1, duration:.4, ease:"back.out(1.6)" }, c.tIn);
+      else if (c.variant === "B") tl.fromTo(el, { opacity:0, y:26 },     { opacity:1, y:0, duration:.36, ease:"power3.out" }, c.tIn);
+      else                        tl.fromTo(el, { opacity:0, y:30 },     { opacity:1, y:0, duration:.35, ease:"power3.out" }, c.tIn);
+      if (c.tOut < DUR) tl.to(el, OUT, c.tOut);
+    });
+
+    // 双语字幕（每句独立 DOM，seek-safe）
+    const box = document.getElementById("caption-box");
+    CAPS.forEach(([t0, t1, zh, en]) => {
+      const el = document.createElement("div");
+      el.className = "cap-line";
+      el.style.cssText = "position:absolute;left:0;right:0;bottom:0;opacity:0;";
+      el.innerHTML = '<div class="zh">'+zh+'</div><div class="en">'+en+'</div>';
+      box.appendChild(el);
+      tl.fromTo(el, { opacity:0, y:12 }, { opacity:1, y:0, duration:.2, ease:"power1.out" }, t0);
+      if (t1 < DUR) tl.to(el, { opacity:0, duration:.12, ease:"none" }, t1);
+    });
+
+    window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

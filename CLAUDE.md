@@ -1,5 +1,12 @@
 # 迪迪新媒体 Agent · 运营工作台
 
+## 🔝 最高铁律（凌驾本文件其余内容 + 所有 skill，冲突时以此为准）
+
+1. **第一性原理思考与复盘**：从根本事实往上推，不靠类比、惯例、"别人都这么做"、套路库现成结论。
+   - 复盘归因必须问到**根因**：这个指标到底在测什么？机制上为什么会这样？别停在"钩子弱/选题不行"的表层模式匹配。
+   - 套路是工具不是教条；当数据和套路冲突，信数据、拆机制，回头改套路库。
+2. **省 token 优先**（强化全局极简，作为本系统硬约束）：结果先行、工具先行；表格/清单 > 大段文字；不复述问题、不铺垫、不输出没被要的建议。仅"写文案正文"例外（保人味）。
+
 ## 账号定位
 - 博主：迪迪（AI变美号转型 → AI工具/创业号）
 - 受众：想用AI搞钱的人（有工具需求+有创业意愿+缺技术背景）
@@ -25,17 +32,19 @@
 ```
 新媒体agent/
 ├── 爆款知识库/
-│   ├── 拆解卡片/        ← 22张（#001-022）
+│   ├── 拆解卡片/        ← 35张（#001-035）
 │   └── 套路库.md        ← ★核心弹药★ 选题公式/钩子/评分卡
 ├── 文案/                ← 只存定稿
 ├── 选题清单/
 ├── 参考/                ← 抖音官方规则（优先级最高）
 ├── 工作流SOP.md
 └── scripts/
-    ├── douyin_ripper.py ← 抓对标视频数据+逐字稿
-    ├── loop_review.py   ← 复盘取数
-    ├── monitor.py       ← 对标监控
-    └── douyin_hot.py    ← 抖音热榜
+    ├── douyin_ripper.py  ← 抓对标视频数据+逐字稿
+    ├── douyin_hot.py     ← 抖音热榜
+    ├── firsthand.py      ← 一手源(GitHub/HN)选题前置
+    ├── hot_aggregator.py ← 多平台AI热点聚合(HN/arXiv/GitHub)
+    ├── loop_review.py    ← 复盘取数
+    └── monitor.py        ← 对标半自动监控
 ```
 
 ## 深耕对标
@@ -52,3 +61,4 @@
 - 抖音 cookie：`~/.douyin_cookie`（失效用 `变美agent/douyin-analytics/scripts/update_cookie.sh` 刷）
 - whisper：openai-whisper + ffmpeg 本机可用；numpy 必须 <2（已锁1.26.4）
 - 抖音反爬：单条视频免签名可抓；列表/榜单被a_bogus挡死 → 对标监控走半自动（贴链接）
+- 复盘取数：`loop_review.py` 用 **本仓 vendored 副本** `scripts/vendor/fetch_douyin.py`（已解耦，变美agent 搬走也不断）；上游更新后按该文件头注的 re-sync 命令手动同步。cookie 仍复用 `~/.douyin_cookie`。

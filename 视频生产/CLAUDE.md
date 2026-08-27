@@ -10,12 +10,25 @@
 > **封面和图卡一起出（每条片必出，别漏）**：出这条片的图卡时，**同步出封面**——
 > 跑 `python3 视频生产/scripts/make_cover.py --title "主标题/换行" --hl "末词" --out <素材目录>/封面.png`。
 > 风格定死 Swiss IKB 宝蓝、套迪迪固定照片（`视频生产/模板库/封面照_迪迪.jpg`），必带真人脸；标题=本条主标题，末词宝蓝点出。封面进同一个素材子目录，和图卡一并交付。换风格/换照片才传 `--accent`/`--photo`。
+>
+> **两套封面模板（2026-07-21 定，都 Swiss IKB 宝蓝）**：
+> - **照片版** `scripts/make_cover.py`：迪迪真人照在上、大字在下。
+> - **清单版** `模板库/make_cover_list.py`：不含本人、纯文字排版,对齐 `Desktop/EP2封面预览.png` 范式——页眉+小标+上句+大标题(`{}`标宝蓝块反白高亮,`/`换行)+蓝短线+清单卡(对话气泡标题+01-03条,每条`前|高亮|后`)+底部嘉宾剪影条。参数见脚本 docstring。适合访谈/多问题期。
 
-### 录后·制作阶段
-4. 迪迪给口播视频 → 跑 `transcribe.py` → `words.json`
-5. 跑 `build_timeline.py` → `timeline.json`（字幕+broll点位）
-6. 跑 `studio.mjs` → 启动 Remotion Studio 网页端预览
-7. **网页端定稿 → 再导出（不提前渲染！）**
+### 录后·制作阶段（🔴 强制:必须走七步关卡制,一步不许漏、不许跳、不许直接开做）
+**权威流程文档 = `视频生产/hyperframes/透明涂层工作流.md`(v2,2026-07 与迪迪共同定稿)。任何剪辑/涂层/导出工作开工时,先读该文档,并把七步清单打给迪迪对齐进度,再动手。**
+
+七步速览(细则以文档为准):
+0. 开工基线:锁底片(迪迪粗剪导出后时间轴不再动);EP3 一次性格式考古(3格式×手机/专业版两环境,结果填文档表锁死)
+1. 字幕定稿:迪迪给剪映识别字幕文本(专业版给SRT) → 合稿 → 迪迪终审。字幕不定稿不许做涂层
+2. 剪辑规划:出《剪辑方案》(涂层/截屏/配图/留白分段标注) → 迪迪批注确认
+3. 关键帧图样 → 迪迪确认设计/措辞/安全区
+4. 10-30秒成片小样走完整导出链路 → 迪迪真实环境亲验。不过关不跑全片
+5. 正片(双worker+浮层30fps,约65分钟+编码;浮层锁30fps不回退24fps=EP3混帧卡顿源;HEVC alpha导出必写-b:v 20M) → 交付前抽3帧自验
+6. 增量修改:只重渲改动段+重编码,永不整片重渲
+7. 收口:更新工作流文档与记忆;没走完迪迪真实链路的不写"已验证";**定稿后强制清缓存**(帧序列/work-*临时目录/样本小样/废弃中间版/crv-out副本;留源文件+底片+成品+图样;删前清单过目,不用宽通配)
+
+老的 Remotion 流程(transcribe.py/build_timeline.py/studio.mjs)已废弃,勿用。
 8. 做完复盘 → 沉淀模板库
 
 ### 人工卡点（AI不替代）
@@ -60,20 +73,15 @@ SC-01：暗场HUD背景 + 扣像人物（右侧）+ 屏幕框录屏 + 字幕
 ## 目录结构
 ```
 视频生产/
+├── hyperframes/         ← ★现役图形浮层引擎★ HTML+GSAP → PNG 序列 → HEVC alpha 叠剪映
+│   ├── 透明涂层工作流.md ← ★权威流程文档★
+│   └── EPx_xx/          ← 每集一工程(index.html)，如 EP3_7层
 ├── scripts/
-│   ├── transcribe.py    ← openai-whisper → words.json
-│   ├── build_timeline.py ← jieba分词 → timeline.json
-│   ├── render.mjs       ← 渲染导出
-│   └── studio.mjs       ← 启动预览（copy timeline→_active.json）
-├── remotion/src/
-│   ├── TalkingHead.jsx  ← 主合成（OffthreadVideo+BrollLayer+Captions）
-│   ├── Root.jsx         ← 读 _active.json
-│   └── components/
-│       ├── Captions.jsx ← 字幕（spring动效+霓虹高亮+emoji标签）
-│       └── BrollCut.jsx ← broll插播（null→"待补图"占位）
-├── projects/
-│   ├── 练手01/          ← 竖版，仅流程测试
-│   └── agent五要素/     ← 当前项目（进行中）
+│   ├── transcribe.py    ← openai-whisper → words.json（现役，字幕定稿用）
+│   ├── make_cover.py    ← 封面生成（现役）
+│   └── render_slides.mjs ← 打字机 PPT 幻灯片渲染(现役独立工具，驱动 remotion Typewriter)
+├── remotion/            ← ⚠️ 仅保留打字机 PPT 渲染器(Typewriter+DemoXuanti)；口播 TalkingHead 管线已删
+├── projects/            ← 各集素材/字幕工程
 └── 模板库/
     ├── README.md
     ├── 编排方案模板.md
@@ -114,8 +122,8 @@ SC-01：暗场HUD背景 + 扣像人物（右侧）+ 屏幕框录屏 + 字幕
 - 📊 掉粉/完播数据截图
 
 ## 已踩坑（避免重复）
-1. Remotion资源必须用**硬链接**（`ln`），symlink会报404
-2. `remotion still` 不跑 calculateMetadata → 用 `remotion render --frames=a-b`
+1. 【已废弃·勿用】旧 Remotion 引擎的硬链接/`remotion still` 坑，随 Remotion 停用
+2. HEVC alpha 透明层导出**必写 `-b:v 20M`**：漏写默认~1Mbps，全屏转场码率饿死卡顿（EP3教训，详见 `hyperframes/透明涂层工作流.md`）
 3. PIL中文字体：PingFang.ttc不行 → 用 `Hiragino Sans GB.ttc`（idx1=粗）
 4. PIL渲染图用户看不到内联图 → 全部存 `~/Desktop/迪迪视频预览/` 给路径
 5. 预览文件统一放 `~/Desktop/迪迪视频预览/` 子文件夹，别散落桌面
